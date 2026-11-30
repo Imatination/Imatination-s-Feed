@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Imatination's Feed">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Imatination's Feed</title>
+<meta name="description" content="Trending and custom short videos from YouTube Shorts, TikTok, Instagram and Reddit in one feed.">
+<meta property="og:title" content="Imatination's Feed">
+<meta property="og:description" content="Trending and custom short videos in one feed.">
+<!-- Change this to your own address if your repo name differs -->
+<meta property="og:image" content="https://imatination.github.io/Imatinations-Feed/share.png">
+<style>
+:root{
+  --bg:#000;--panel:#121214;--panel2:#1c1c20;--line:#2b2b31;--ink:#f5f5f6;--dim:#a3a3ad;
+  --acc:#d7ff3a;--acc-ink:#0b0b0b;--warn:#ffb347;--bad:#ff5a5f;
+  --nav:58px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior:none}
+body{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg{display:block}
+.app{position:fixed;inset:0;max-width:520px;margin:0 auto;background:#000;display:flex;flex-direction:column;border-inline:1px solid #111}
+.views{position:relative;flex:1;min-height:0}
+.view{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.view.on{visibility:visible;pointer-events:auto}
+/* bottom nav */
+.nav{height:calc(var(--nav) + var(--sb));padding-bottom:var(--sb);display:grid;grid-template-columns:repeat(4,1fr);background:#000;border-top:1px solid #1d1d21;flex:none}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:#8b8b95}
+.nav button svg{width:24px;height:24px}
+.nav button.on{color:var(--ink)}
+.nav button.on svg{color:var(--acc)}
+/* top bar */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:6;padding:calc(var(--st) + 6px) 8px 22px;background:linear-gradient(#000d,#0000);pointer-events:none}
+.topbar .r1{display:flex;align-items:center;gap:2px}
+.topbar button,.topbar .chips{pointer-events:auto}
+.tb{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;filter:drop-shadow(0 1px 2px #000)}
+.tb svg{width:23px;height:23px}
+.tb:active{background:#fff2}
+.tt{flex:1;font-weight:800;font-size:18px;letter-spacing:-.01em;text-shadow:0 1px 3px #000;padding-left:4px}
+.tt small{display:block;font-weight:500;font-size:11.5px;color:#d4d4d8;letter-spacing:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 4px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:99px;background:#ffffff1f;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.chip.on{background:var(--acc);color:var(--acc-ink)}
+.chip.off{opacity:.5;text-decoration:line-through}
+.chip.ghost{background:transparent;border-color:#ffffff40}
+/* feed */
+.feed{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#060607}
+.slide .bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.4);transform:scale(1.1)}
+.media{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.slide.static .media{top:calc(var(--st) + 62px);bottom:118px;right:62px;left:6px}
+.custom-view .slide.static .media{top:calc(var(--st) + 104px)}
+.media iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:transparent}
+.slide.static .media iframe{border-radius:14px;background:#fff}
+.poster{max-width:100%;max-height:100%;object-fit:contain}
+.ph{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;text-align:center;max-width:320px}
+.ph svg{width:64px;height:64px}
+.ph p{margin:0;color:#e4e4e7;font-size:17px;font-weight:600}
+.ph small{color:var(--dim)}
+.shield{position:absolute;inset:0 62px 0 0;z-index:2;cursor:pointer}
+.slide.ctl .shield{display:none}
+.bigplay{position:absolute;inset:0;display:none;place-items:center;z-index:2;pointer-events:none}
+.bigplay svg{width:72px;height:72px;color:#fffc;filter:drop-shadow(0 2px 6px #000)}
+.slide.paused .bigplay{display:grid}
+.heart{position:absolute;left:50%;top:45%;z-index:4;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);color:var(--acc)}
+.heart svg{width:96px;height:96px;filter:drop-shadow(0 3px 10px #000a)}
+.heart.go{animation:pop .7s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.heart.go{animation:none}}
+.info{position:absolute;left:0;right:62px;bottom:0;z-index:3;padding:48px 12px 14px;background:linear-gradient(#0000,#000c 70%);pointer-events:none}
+.who{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px}
+.who svg{width:20px;height:20px;flex:none}
+.cap{margin-top:4px;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#f1f1f3}
+.meta{margin-top:5px;font-size:12px;color:#c9c9d1;display:flex;flex-wrap:wrap;gap:4px 10px}
+.tag{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:4px 10px;border-radius:99px;background:#ffffff26;font-size:12px;font-weight:600;pointer-events:auto}
+.tag svg{width:14px;height:14px}
+.tag.rep{background:#ffb34733;color:var(--warn)}
+.rail{position:absolute;right:4px;bottom:16px;z-index:4;display:flex;flex-direction:column;gap:12px;align-items:center;width:56px}
+.rbtn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;text-decoration:none;text-shadow:0 1px 2px #000;width:56px}
+.rbtn .ic{width:46px;height:46px;border-radius:50%;background:#0000004d;display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rbtn .ic svg{width:25px;height:25px}
+.rbtn.plat .ic{background:#0009}
+.rbtn.plat .ic svg{width:28px;height:28px}
+.rbtn.on .ic{color:var(--acc)}
+.rbtn.on .ic svg path{fill:currentColor}
+.rbtn:active .ic{transform:scale(.92)}
+.unav{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;background:#000d}
+.slide.gone .unav{display:flex}
+.unav p{margin:0;font-weight:600;max-width:300px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:650;text-decoration:none;font-size:15px}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.bad{color:var(--bad)}
+.btn svg{width:18px;height:18px}
+.btn:disabled{opacity:.4}
+.slide.tail,.slide.end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff2a;border-top-color:var(--acc);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:calc(var(--st) + 110px) 20px 30px}
+.empty h2{margin:0;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.empty p{margin:0;color:#c8c8d0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}
+.card h3 svg{width:22px;height:22px}
+.card p{margin:0;color:var(--dim);font-size:14px}
+.plist{display:flex;gap:6px}
+.plist svg{width:22px;height:22px}
+details{color:var(--dim);font-size:14px}
+details summary{cursor:pointer;color:var(--ink);font-weight:600;padding:6px 0}
+details p,details li{margin:6px 0;color:var(--dim)}
+details ol,details ul{padding-left:20px;margin:6px 0}
+/* pages */
+.page{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--st) + 14px) 16px 40px;-webkit-overflow-scrolling:touch}
+.page h1{font-size:30px;letter-spacing:-.02em;margin:4px 0 14px;line-height:1.05}
+.phead{display:flex;align-items:center;gap:12px}
+.phead h1{flex:1}
+.phead select{width:auto}
+.sec{margin:22px 0 6px;font-size:13px;font-weight:700;color:var(--acc);text-transform:none;letter-spacing:.01em}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:2px 14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1}
+.row .t small{display:block;color:var(--dim);font-size:13px;margin-top:1px}
+.row select{width:auto;max-width:48%}
+.row.col{flex-direction:column;align-items:stretch}
+.row .ico svg{width:24px;height:24px}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#ffffff1a;color:var(--dim);white-space:nowrap}
+.pill.ok{background:#d7ff3a22;color:var(--acc)}
+.pill.warn{background:#ffb34722;color:var(--warn)}
+.sw{position:relative;width:48px;height:30px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:99px;background:#3a3a42;transition:background .2s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span::after{transform:translateX(18px);background:#000}
+.sw input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.kchips{display:flex;flex-wrap:wrap;gap:6px}
+.kchip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
+.kchip button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ffffff14}
+.kchip button svg{width:13px;height:13px}
+.inl{display:flex;gap:8px}
+.inl .btn{flex:none}
+.dimtxt{color:var(--dim);font-size:13px}
+/* saved */
+.slist{display:flex;flex-direction:column;gap:10px}
+.scard{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
+.sthumb{flex:none;width:84px;height:120px;border-radius:10px;overflow:hidden;background:var(--panel2);display:grid;place-items:center}
+.sthumb img{width:100%;height:100%;object-fit:cover}
+.sthumb svg{width:34px;height:34px}
+.sbody{flex:1;display:flex;flex-direction:column;gap:3px}
+.splat{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);font-weight:600}
+.splat svg{width:16px;height:16px}
+.stitle{font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sby,.sdate{font-size:13px;color:var(--dim)}
+.sacts{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap}
+.sacts .btn{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.warn{color:var(--warn)}
+/* sheets */
+.sheet-wrap{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;max-height:88dvh;overflow-y:auto;background:var(--panel);border-radius:20px 20px 0 0;padding:6px 16px calc(18px + var(--sb));border-top:1px solid var(--line)}
+.grab{width:40px;height:5px;border-radius:9px;background:#ffffff30;margin:6px auto 10px}
+.sheet h3{margin:4px 0 8px;font-size:19px}
+.sheet h4{margin:18px 0 6px;font-size:15px}
+.sheet p{margin:0 0 10px;color:var(--dim);font-size:14px}
+.sheet label.lbl{display:block;font-weight:650;margin:14px 0 6px}
+.sheet label.lbl small{display:block;font-weight:400;color:var(--dim);font-size:13px}
+.mi{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 4px;border-bottom:1px solid var(--line);text-align:left;text-decoration:none;font-size:15.5px}
+.mi:last-child{border-bottom:0}
+.mi svg{width:22px;height:22px;flex:none;color:var(--dim)}
+.mi small{display:block;color:var(--dim);font-size:13px}
+.sel .chip{background:var(--panel2);border-color:var(--line)}
+.sel .chip.on{background:var(--acc);color:var(--acc-ink)}
+.res{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.res div{display:flex;gap:8px;align-items:flex-start}
+.res svg{width:18px;height:18px;flex:none;margin-top:1px}
+.trow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.trow .t{flex:1}
+.trow .t small{display:block;color:var(--dim);font-size:12.5px}
+.trow .x{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.trow .x svg{width:18px;height:18px}
+.tedit{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:40;background:#000;max-width:520px;margin:0 auto}
+/* toast */
+#toast{position:fixed;left:50%;top:calc(var(--st) + 64px);transform:translate(-50%,-12px);z-index:80;max-width:min(92vw,460px);background:#26262c;color:#fff;border:1px solid #3a3a42;padding:10px 14px;border-radius:14px;font-size:14px;font-weight:550;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #000a}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast.err{border-color:#ff5a5f66}
+#toast button{color:var(--acc);font-weight:700;white-space:nowrap}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <main class="views">
+    <section class="view on" id="v-trending" data-view="trending" aria-label="Trending">
+      <div class="feed" id="f-trending"></div>
+      <header class="topbar"><div class="r1">
+        <button class="tb" data-ui="filter" aria-label="Platform filters"></button>
+        <div class="tt">Trending<small id="trend-sub">Shorts live + your links</small></div>
+        <button class="tb" data-ui="refresh" aria-label="Refresh"></button>
+        <button class="tb snd" data-ui="sound" aria-label="Sound"></button>
+        <button class="tb" data-ui="add" aria-label="Add posts by link"></button>
+      </div></header>
+    </section>
+    <section class="view custom-view" id="v-custom" data-view="custom" aria-label="Custom">
+      <div class="feed" id="f-custom"></div>
+      <header class="topbar"><div class="r1">
+        <button class="tb" data-ui="filter" aria-label="Platform filters"></button>
+        <div class="tt">Custom<small>Your topics, keywords and hashtags</small></div>
+        <button class="tb" data-ui="refresh" aria-label="Refresh"></button>
+        <button class="tb snd" data-ui="sound" aria-label="Sound"></button>
+        <button class="tb" data-ui="add" aria-label="Add posts by link"></button>
+      </div><div class="chips" id="topic-chips"></div></header>
+    </section>
+    <section class="view" id="v-saved" data-view="saved" aria-label="Saved"><div class="page" id="p-saved"></div></section>
+    <section class="view" id="v-settings" data-view="settings" aria-label="Settings"><div class="page" id="p-settings"></div></section>
+  </main>
+  <nav class="nav" aria-label="Sections">
+    <button data-tab="trending" class="on"><span data-ic="fire"></span>Trending</button>
+    <button data-tab="custom"><span data-ic="hash"></span>Custom</button>
+    <button data-tab="saved"><span data-ic="bookmark"></span>Saved</button>
+    <button data-tab="settings"><span data-ic="gear"></span>Settings</button>
+  </nav>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   Imatination's Feed — modules
+   core      : utilities, icons, storage
+   platforms : registry + one module per platform (youtube, tiktok, instagram, reddit)
+   players   : embed players (official embeds only, controlled by postMessage where supported)
+   dedup     : duplicate / repost detection (independent of platforms)
+   ranking   : trending score, topic relevance, personalisation (independent of platforms)
+   feed      : feed controller (sources, infinite scroll, playback window)
+   ui        : views, sheets, settings
+   ===================================================================== */
+window.IF = { stats: { dups: 0 } };
+
+/* ===== core ===== */
+(() => {
+const U = IF.util = {
+  $: (s, r = document) => r.querySelector(s),
+  $$: (s, r = document) => [...r.querySelectorAll(s)],
+  esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+  uid: () => Math.random().toString(36).slice(2, 10),
+  clamp: (x, a, b) => Math.max(a, Math.min(b, x)),
+  hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); },
+  fmtNum(n) { if (n == null) return ''; const f = (x, s) => (x).toFixed(1).replace(/\.0$/, '') + s; return n >= 1e9 ? f(n / 1e9, 'B') : n >= 1e6 ? f(n / 1e6, 'M') : n >= 1e3 ? f(n / 1e3, 'K') : String(n); },
+  ago(t) { if (!t) return ''; const s = (Date.now() - t) / 1000; if (s < 60) return 'just now'; const m = s / 60; if (m < 60) return Math.floor(m) + 'm ago'; const h = m / 60; if (h < 24) return Math.floor(h) + 'h ago'; const d = h / 24; if (d < 7) return Math.floor(d) + 'd ago'; if (d < 365) return Math.floor(d / 7) + 'w ago'; return Math.floor(d / 365) + 'y ago'; },
+  date: t => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }),
+  extractUrls: text => [...new Set((String(text).match(/https?:\/\/[^\s<>"']+/gi) || []).map(u => u.replace(/[),.;!?]+$/, '')))],
+  pacificDate() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); } catch { return new Date().toISOString().slice(0, 10); } },
+  isoDur(s) { const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(s || ''); if (!m) return null; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); },
+  getPath: (o, p) => p.split('.').reduce((a, k) => a == null ? a : a[k], o),
+  setPath(o, p, v) { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k] ?? (a[k] = {}), o); t[last] = v; },
+  async getJSON(url) {
+    let r;
+    try { r = await fetch(url); }
+    catch (e) { const err = new Error(navigator.onLine === false ? 'You appear to be offline.' : 'Network request failed. The service may be unreachable or blocking this site.'); err.network = true; throw err; }
+    let j = null; try { j = await r.json(); } catch { }
+    if (!r.ok) { const err = new Error(j?.error?.message || ('Request failed (HTTP ' + r.status + ')')); err.status = r.status; err.body = j; throw err; }
+    return j;
+  }
+};
+
+const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+IF.icons = {
+  fire: sv('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
+  hash: sv('<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>'),
+  bookmark: sv('<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>'),
+  gear: sv('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
+  plus: sv('<path d="M12 5v14M5 12h14"/>'),
+  volOn: sv('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>'),
+  volOff: sv('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>'),
+  filter: sv('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'),
+  refresh: sv('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'),
+  more: sv('<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>'),
+  open: sv('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
+  layers: sv('<path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>'),
+  hand: sv('<path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10V8a2 2 0 0 1 4 0v4"/><path d="M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-1a8 8 0 0 1-6.5-3.3L3 15.5a2 2 0 0 1 3.2-2.4L9 16"/>'),
+  close: sv('<path d="M18 6 6 18M6 6l12 12"/>'),
+  play: sv('<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>'),
+  check: sv('<path d="M20 6 9 17l-5-5"/>'),
+  alert: sv('<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>'),
+  eyeOff: sv('<path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7M6.6 6.6A13 13 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M2 2l20 20"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/>'),
+  thumbDown: sv('<path d="M17 14V2M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.5l2.3-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/>'),
+  user: sv('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  minus: sv('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>'),
+  block: sv('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),
+  copy: sv('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+  link: sv('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'),
+  down: sv('<path d="m6 9 6 6 6-6"/>')
+};
+
+/* storage: one viewer's browser only (localStorage) */
+const KEY = 'imatination-feed-v1';
+const regionGuess = (() => { const r = ((navigator.language || 'en-US').split('-')[1] || 'US').toUpperCase(); return /^[A-Z]{2}$/.test(r) ? r : 'US'; })();
+const allOn = () => ({ youtube: true, tiktok: true, instagram: true, reddit: true });
+const defaults = () => ({
+  v: 1,
+  prefs: {
+    ytKey: '', region: regionGuess, shortsOnly: true, maxDur: 180, searchDays: 30, topicTTL: 6,
+    igToken: '', igUser: '',
+    filters: { trending: allOn(), custom: allOn() },
+    dedup: { hide: true, diffCreators: false, showSources: true, level: 'medium', hideWatched: true },
+    play: { autoplay: true, muted: true, loop: true, preload: 1, tapPause: true },
+    savedSort: 'new', tab: 'trending'
+  },
+  topics: [], links: [], saved: [],
+  hidden: { posts: [], creators: [], keywords: [], less: [] },
+  aff: { tok: {}, cre: {}, cat: {} },
+  seen: [], quota: { day: '', units: 0 }, igTags: [], igIds: {},
+  cache: {}
+});
+function merge(def, src) {
+  if (Array.isArray(def)) return Array.isArray(src) ? src : def;
+  if (def && typeof def === 'object') { const o = { ...def }; if (src && typeof src === 'object' && !Array.isArray(src)) for (const k in src) o[k] = k in def ? merge(def[k], src[k]) : src[k]; return o; }
+  return (src === undefined || src === null || typeof src !== typeof def) ? def : src;
+}
+function load() {
+  let d = defaults();
+  try { const raw = localStorage.getItem(KEY); if (raw) d = merge(d, JSON.parse(raw)); } catch { }
+  const now = Date.now();
+  for (const k in d.cache) if (!d.cache[k] || now - d.cache[k].t > 864e5) delete d.cache[k];
+  return d;
+}
+let st = load(), timer = null, storageOK = true;
+function flush() {
+  clearTimeout(timer);
+  try { localStorage.setItem(KEY, JSON.stringify(st)); storageOK = true; }
+  catch {
+    try { st.cache = {}; st.seen = st.seen.slice(-500); localStorage.setItem(KEY, JSON.stringify(st)); storageOK = true; }
+    catch { storageOK = false; }
+  }
+}
+IF.store = {
+  get state() { return st; },
+  get ok() { return storageOK; },
+  save() { clearTimeout(timer); timer = setTimeout(flush, 250); },
+  flush,
+  reset() { try { localStorage.removeItem(KEY); } catch { } st = defaults(); },
+  backup() { const b = JSON.parse(JSON.stringify(st)); delete b.cache; b.prefs.ytKey = ''; b.prefs.igToken = ''; return JSON.stringify(b); },
+  restore(json) { const p = JSON.parse(json); if (!p || typeof p !== 'object' || !p.prefs) throw new Error('That doesn\'t look like a backup from this app.'); const keep = { ytKey: st.prefs.ytKey, igToken: st.prefs.igToken }; st = merge(defaults(), p); if (!st.prefs.ytKey) st.prefs.ytKey = keep.ytKey; if (!st.prefs.igToken) st.prefs.igToken = keep.igToken; flush(); }
+};
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+IF.S = () => st;
+IF.makeItem = o => ({
+  key: o.platform + ':' + o.pid, platform: o.platform, pid: o.pid, kind: o.kind || 'video', url: o.url,
+  title: o.title || '', author: o.author || '', thumb: o.thumb || '', publishedAt: o.publishedAt || 0, addedAt: o.addedAt || 0,
+  dur: o.dur ?? null, stats: o.stats || {}, tags: o.tags || [], category: o.category || '', origin: o.origin || 'api',
+  note: o.note || '', extra: o.extra || {}, feeds: o.feeds || null, topicIds: o.topicIds || [], alsoOn: o.alsoOn || []
+});
+})();
+</script>
+
+<script>
+/* ===== platforms: registry ===== */
+(() => {
+IF.platforms = {
+  list: [], by: {},
+  register(m) { this.list.push(m); this.by[m.id] = m; },
+  parse(url) { for (const m of this.list) { const r = m.parse(url); if (r) return r; } return null; },
+  name: id => IF.platforms.by[id]?.name || id,
+  icon: id => IF.platforms.by[id]?.icon || ''
+};
+const host = u => u.hostname.toLowerCase().replace(/^(www|m|mobile|old|new|np|music)\./, '');
+const URLof = s => { try { return new URL(s); } catch { return null; } };
+IF.platforms._h = { host, URLof };
+})();
+</script>
+
+<script>
+/* ===== platform: YouTube (Shorts) — official YouTube Data API v3 + IFrame embed ===== */
+(() => {
+const { U } = { U: IF.util }, S = IF.S, { host, URLof } = IF.platforms._h;
+const CATS = ['', '10', '20', '23', '24', '17', '22', '26', '28', '1', '27', '15', '2'];
+const CAT_NAMES = { 1: 'Film & Animation', 2: 'Autos & Vehicles', 10: 'Music', 15: 'Pets & Animals', 17: 'Sports', 19: 'Travel & Events', 20: 'Gaming', 22: 'People & Blogs', 23: 'Comedy', 24: 'Entertainment', 25: 'News & Politics', 26: 'Howto & Style', 27: 'Education', 28: 'Science & Technology', 29: 'Nonprofits & Activism' };
+const DAILY = 10000;
+
+function quota() { const s = S(); const d = U.pacificDate(); if (s.quota.day !== d) s.quota = { day: d, units: 0 }; return s.quota; }
+function errText(reason, e) {
+  switch (reason) {
+    case 'keyInvalid': case 'API_KEY_INVALID': case 'badRequest': return 'Your YouTube API key isn\'t valid. Check it in Settings.';
+    case 'quotaExceeded': case 'dailyLimitExceeded': case 'RATE_LIMIT_EXCEEDED': return 'Today\'s YouTube quota is used up. It resets at midnight Pacific time.';
+    case 'accessNotConfigured': case 'SERVICE_DISABLED': return 'YouTube Data API v3 isn\'t enabled in your Google Cloud project yet.';
+    case 'ipRefererBlocked': case 'API_KEY_HTTP_REFERRER_BLOCKED': case 'forbidden': return 'Your API key doesn\'t allow this website. Add this site\'s address to the key\'s website restrictions.';
+  }
+  return 'YouTube: ' + (e.message || 'request failed');
+}
+async function api(path, params, cost) {
+  const key = S().prefs.ytKey;
+  if (!key) throw Object.assign(new Error('Add a YouTube API key in Settings to load Shorts.'), { code: 'nokey' });
+  const q = quota();
+  if (q.units + cost > DAILY) throw Object.assign(new Error('Today\'s YouTube quota is used up. It resets at midnight Pacific time.'), { code: 'quota' });
+  q.units += cost; IF.store.save();
+  try { return await U.getJSON(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...params, key })}`); }
+  catch (e) {
+    const reason = e.body?.error?.errors?.[0]?.reason || e.body?.error?.details?.find?.(d => d.reason)?.reason || '';
+    e.reason = reason;
+    if (/quota|dailyLimit/i.test(reason)) q.units = DAILY;
+    if (!(e.status === 400 || e.status === 404) || !/chart|categor|notfound/i.test(reason)) e.message = e.network ? e.message : errText(reason, e);
+    throw e;
+  }
+}
+const okLen = it => { const p = S().prefs; if (!p.shortsOnly) return it.dur !== 0; return it.dur != null && it.dur > 0 && it.dur <= p.maxDur; };
+function toItem(v, origin) {
+  const sn = v.snippet || {}, sx = v.statistics || {}, th = sn.thumbnails || {};
+  const dur = U.isoDur(v.contentDetails?.duration);
+  return IF.makeItem({
+    platform: 'youtube', pid: v.id, origin,
+    url: dur != null && dur <= 180 ? 'https://www.youtube.com/shorts/' + v.id : 'https://www.youtube.com/watch?v=' + v.id,
+    title: sn.title, author: sn.channelTitle,
+    thumb: (th.high || th.medium || th.default || {}).url || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+    publishedAt: Date.parse(sn.publishedAt) || 0, dur,
+    stats: { views: +sx.viewCount || 0, likes: +sx.likeCount || 0, comments: +sx.commentCount || 0 },
+    tags: (sn.tags || []).slice(0, 12), category: CAT_NAMES[sn.categoryId] || '',
+    extra: { embeddable: v.status ? v.status.embeddable !== false : true, desc: (sn.description || '').slice(0, 240), channelId: sn.channelId }
+  });
+}
+const PARTS = 'snippet,statistics,contentDetails,status';
+
+IF.platforms.register({
+  id: 'youtube', name: 'YouTube', color: '#ff0033', controllable: true, canDiscover: true,
+  icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4.2" fill="#ff0033"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg>',
+  status: () => S().prefs.ytKey ? 'live' : 'setup',
+  configured: () => !!S().prefs.ytKey,
+  quota: () => quota().units, DAILY,
+  parse(raw) {
+    const u = URLof(raw); if (!u) return null; const h = host(u); let id = null;
+    if (h === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+    else if (h === 'youtube.com' || h === 'youtube-nocookie.com') { const m = u.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{11})/); id = m ? m[1] : (u.pathname === '/watch' ? u.searchParams.get('v') : null); }
+    if (!id || !/^[\w-]{11}$/.test(id)) return null;
+    return { platform: 'youtube', pid: id, kind: 'video', url: /\/shorts\//.test(u.pathname) ? 'https://www.youtube.com/shorts/' + id : 'https://www.youtube.com/watch?v=' + id, thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` };
+  },
+  async enrich(it) {
+    if (S().prefs.ytKey) {
+      try { const j = await api('videos', { part: PARTS, id: it.pid }, 1); const v = j.items?.[0]; if (!v) return { unavailable: true }; const x = toItem(v, 'link'); return { title: x.title, author: x.author, thumb: x.thumb, publishedAt: x.publishedAt, dur: x.dur, stats: x.stats, tags: x.tags, category: x.category, extra: x.extra }; } catch { }
+    }
+    try { const j = await U.getJSON('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(it.url)); return { title: j.title, author: j.author_name, thumb: j.thumbnail_url || it.thumb }; } catch { return null; }
+  },
+  /* Trending: videos.list chart=mostPopular (1 unit per page), rotated through categories */
+  async trending(cur) {
+    let c = cur ? { ...cur } : { ci: 0, pt: '' }; const out = []; let calls = 0;
+    while (out.length < 8 && calls < 5 && c.ci < CATS.length) {
+      const p = { part: PARTS, chart: 'mostPopular', regionCode: S().prefs.region || 'US', maxResults: '50' };
+      if (CATS[c.ci]) p.videoCategoryId = CATS[c.ci];
+      if (c.pt) p.pageToken = c.pt;
+      calls++;
+      let j;
+      try { j = await api('videos', p, 1); }
+      catch (e) { if ((e.status === 400 || e.status === 404) && /chart|categor|notfound/i.test(e.reason || '')) { c = { ci: c.ci + 1, pt: '' }; continue; } throw e; }
+      for (const v of j.items || []) { const it = toItem(v, 'trending'); if (it.extra.embeddable && okLen(it)) out.push(it); }
+      c = j.nextPageToken ? { ci: c.ci, pt: j.nextPageToken } : { ci: c.ci + 1, pt: '' };
+    }
+    return { items: out, cursor: c, done: c.ci >= CATS.length };
+  },
+  /* Topics: search.list (100 units) + videos.list for stats (1 unit) */
+  async topic(topic, cur) {
+    const p = S().prefs;
+    const q = topic.all ? topic.terms.join(' ') : topic.terms.join('|');
+    const params = { part: 'snippet', type: 'video', q, maxResults: '25', order: 'relevance', videoEmbeddable: 'true', safeSearch: 'moderate', regionCode: p.region || 'US' };
+    if (p.shortsOnly) params.videoDuration = 'short';
+    if (p.searchDays) params.publishedAfter = new Date(Date.now() - p.searchDays * 864e5).toISOString().replace(/\.\d+Z$/, 'Z');
+    if (cur?.pt) params.pageToken = cur.pt;
+    const j = await api('search', params, 100);
+    const ids = (j.items || []).map(x => x.id?.videoId).filter(Boolean);
+    let items = [];
+    if (ids.length) { const v = await api('videos', { part: PARTS, id: ids.join(','), maxResults: '50' }, 1); items = (v.items || []).map(x => toItem(x, 'topic')).filter(it => it.extra.embeddable && okLen(it)); }
+    return { items, cursor: { pt: j.nextPageToken || '' }, done: !j.nextPageToken };
+  },
+  async test() { const j = await api('videos', { part: 'id', chart: 'mostPopular', regionCode: S().prefs.region || 'US', maxResults: '1' }, 1); return (j.items || []).length ? 'Connected. YouTube answered with live data.' : 'Connected, but YouTube returned no videos for this region.'; },
+  createPlayer: (it, host, opt) => new IF.players.YT(it, host, opt)
+});
+})();
+</script>
+
+<script>
+/* ===== platform: TikTok — links only (no consumer trending/search API); official Embed Player ===== */
+(() => {
+const U = IF.util, { host, URLof } = IF.platforms._h;
+IF.platforms.register({
+  id: 'tiktok', name: 'TikTok', color: '#25f4ee', controllable: true, canDiscover: false,
+  icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#000"/><g transform="translate(4.2 3.4) scale(.68)"><path d="M14 3h3c.2 1.9 1.6 3.4 3.5 3.6v3a7 7 0 0 1-3.5-1.1V15a5.5 5.5 0 1 1-5.5-5.5l1 .1v3.1a2.5 2.5 0 1 0 1.5 2.3z" fill="#25f4ee" transform="translate(-1 -1)"/><path d="M14 3h3c.2 1.9 1.6 3.4 3.5 3.6v3a7 7 0 0 1-3.5-1.1V15a5.5 5.5 0 1 1-5.5-5.5l1 .1v3.1a2.5 2.5 0 1 0 1.5 2.3z" fill="#fe2c55" transform="translate(1 1)"/><path d="M14 3h3c.2 1.9 1.6 3.4 3.5 3.6v3a7 7 0 0 1-3.5-1.1V15a5.5 5.5 0 1 1-5.5-5.5l1 .1v3.1a2.5 2.5 0 1 0 1.5 2.3z" fill="#fff"/></g></svg>',
+  status: () => 'links',
+  parse(raw) {
+    const u = URLof(raw); if (!u) return null; const h = host(u);
+    if (!/(^|\.)tiktok\.com$/.test(h)) return null;
+    let m = u.pathname.match(/\/@([\w.\-]+)\/(video|photo)\/(\d{8,})/);
+    if (m) return { platform: 'tiktok', pid: m[3], kind: m[2] === 'photo' ? 'image' : 'video', author: '@' + m[1], url: `https://www.tiktok.com/@${m[1]}/${m[2]}/${m[3]}` };
+    m = u.pathname.match(/\/(?:v|embed(?:\/v2)?|player\/v1|video)\/(\d{8,})/);
+    if (m) return { platform: 'tiktok', pid: m[1], kind: 'video', url: `https://www.tiktok.com/@/video/${m[1]}` };
+    if (h === 'vm.tiktok.com' || h === 'vt.tiktok.com' || /^\/t\//.test(u.pathname)) return { platform: 'tiktok', pid: null, short: true, url: u.href };
+    return null;
+  },
+  /* oEmbed (public, no key) gives title, author and cover image; it can also resolve share links */
+  async enrich(it) {
+    try {
+      const j = await U.getJSON('https://www.tiktok.com/oembed?url=' + encodeURIComponent(it.url));
+      const id = j.embed_product_id || (j.html || '').match(/data-video-id="(\d+)"/)?.[1] || null;
+      return { pid: id, title: j.title || '', author: j.author_unique_id ? '@' + j.author_unique_id : (j.author_name || ''), thumb: j.thumbnail_url || '' };
+    } catch { return null; }
+  },
+  createPlayer: (it, host, opt) => new IF.players.TT(it, host, opt)
+});
+})();
+</script>
+
+<script>
+/* ===== platform: Instagram — links via official embed; optional Hashtag Search (Instagram API with Facebook Login) ===== */
+(() => {
+const U = IF.util, S = IF.S, { host, URLof } = IF.platforms._h;
+const GV = 'v26.0';
+const WEEK = 7 * 864e5;
+function pruneTags() { const s = S(); s.igTags = s.igTags.filter(x => Date.now() - x.t < WEEK); return s.igTags; }
+function useTag(tag) {
+  const tags = pruneTags();
+  if (tags.some(x => x.tag === tag)) return;
+  if (tags.length >= 30) throw new Error('Instagram allows 30 different hashtags per 7 days, and this week\'s are used up.');
+  tags.push({ tag, t: Date.now() }); IF.store.save();
+}
+async function gapi(path, params) {
+  const p = S().prefs;
+  try { return await U.getJSON(`https://graph.facebook.com/${GV}/${path}?${new URLSearchParams({ ...params, access_token: p.igToken })}`); }
+  catch (e) { e.message = 'Instagram: ' + (e.body?.error?.message || e.message); throw e; }
+}
+const me = {
+  id: 'instagram', name: 'Instagram', color: '#e1306c', controllable: false, canDiscover: false,
+  icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".45" stop-color="#fa7e1e"/><stop offset=".7" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igg)"/><rect x="6" y="6" width="12" height="12" rx="4" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="16.4" cy="7.6" r="1" fill="#fff"/></svg>',
+  status: () => (S().prefs.igToken && S().prefs.igUser) ? 'hashtags' : 'links',
+  connected: () => !!(S().prefs.igToken && S().prefs.igUser),
+  tagsUsed: () => pruneTags().length,
+  parse(raw) {
+    const u = URLof(raw); if (!u) return null; if (host(u) !== 'instagram.com') return null;
+    const m = u.pathname.match(/^\/(?:([\w.]+)\/)?(p|reel|reels|tv)\/([\w-]{5,})/);
+    if (!m) return null;
+    const path = m[2] === 'reels' ? 'reel' : m[2];
+    return { platform: 'instagram', pid: m[3], kind: path === 'p' ? 'post' : 'video', author: m[1] && !['p', 'reel', 'reels', 'tv'].includes(m[1]) ? '@' + m[1] : '', url: `https://www.instagram.com/${path}/${m[3]}/`, extra: { igPath: path } };
+  },
+  tagFor(topic) { const h = topic.terms.find(t => t.trim().startsWith('#')); const raw = (h || topic.terms[0] || topic.label).replace(/^#/, ''); return raw.toLowerCase().replace(/[^\p{L}\p{N}_]/gu, '') || null; },
+  async hashtagPage(tag, after) {
+    const s = S();
+    useTag(tag);
+    let id = s.igIds[tag];
+    if (!id) { const j = await gapi('ig_hashtag_search', { user_id: s.prefs.igUser, q: tag }); id = j.data?.[0]?.id; if (!id) throw new Error(`Instagram has no hashtag #${tag}.`); s.igIds[tag] = id; IF.store.save(); }
+    const p = { user_id: s.prefs.igUser, fields: 'id,caption,media_type,permalink,timestamp,like_count,comments_count', limit: '25' };
+    if (after) p.after = after;
+    const j = await gapi(`${id}/top_media`, p);
+    const items = (j.data || []).map(m => {
+      const r = me.parse(m.permalink || ''); if (!r) return null;
+      const cap = m.caption || '';
+      return IF.makeItem({ ...r, origin: 'topic', kind: m.media_type === 'VIDEO' ? 'video' : 'post', title: cap.split('\n')[0].slice(0, 140), extra: { ...r.extra, desc: cap.slice(0, 240) }, publishedAt: Date.parse(m.timestamp) || 0, stats: { likes: m.like_count || 0, comments: m.comments_count || 0 } });
+    }).filter(Boolean);
+    return { items, cursor: j.paging?.cursors?.after || null, done: !j.paging?.next };
+  },
+  async test() { const s = S(); const j = await gapi(s.prefs.igUser, { fields: 'username' }); return 'Connected as @' + (j.username || 'unknown') + '.'; },
+  createPlayer: (it, host, opt) => new IF.players.Frame(it, host, opt, `https://www.instagram.com/${it.extra?.igPath || 'p'}/${it.pid}/embed/captioned/`)
+};
+IF.platforms.register(me);
+})();
+</script>
+
+<script>
+/* ===== platform: Reddit — links only (Reddit closed new API access and RSS in 2026); official embed ===== */
+(() => {
+const { host, URLof } = IF.platforms._h;
+IF.platforms.register({
+  id: 'reddit', name: 'Reddit', color: '#ff4500', controllable: false, canDiscover: false,
+  icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ff4500"/><ellipse cx="12" cy="14.2" rx="6.2" ry="4.3" fill="#fff"/><circle cx="17.6" cy="11.4" r="1.4" fill="#fff"/><circle cx="6.4" cy="11.4" r="1.4" fill="#fff"/><circle cx="9.7" cy="13.7" r="1" fill="#ff4500"/><circle cx="14.3" cy="13.7" r="1" fill="#ff4500"/><path d="M9.6 16.2c1.4.9 3.4.9 4.8 0" stroke="#ff4500" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="m12 9.9.9-4 3 .7" stroke="#fff" stroke-width="1" fill="none"/><circle cx="16.5" cy="6.7" r="1.2" fill="#fff"/></svg>',
+  status: () => 'links',
+  parse(raw) {
+    const u = URLof(raw); if (!u) return null; const h = host(u);
+    if (h === 'redd.it') { const id = u.pathname.slice(1).split('/')[0]; return /^[a-z0-9]{4,10}$/i.test(id) ? { platform: 'reddit', pid: id.toLowerCase(), kind: 'post', url: 'https://www.reddit.com/comments/' + id, extra: {} } : null; }
+    if (h !== 'reddit.com' && h !== 'sh.reddit.com') return null;
+    let m = u.pathname.match(/^\/r\/(\w+)\/comments\/([a-z0-9]+)(?:\/([^/]*))?/i);
+    if (m) { const slug = m[3] || ''; return { platform: 'reddit', pid: m[2].toLowerCase(), kind: 'post', author: 'r/' + m[1], title: slug ? slug.replace(/_/g, ' ') : '', url: `https://www.reddit.com/r/${m[1]}/comments/${m[2]}/${slug}`, extra: { sub: m[1], slug } }; }
+    m = u.pathname.match(/^\/comments\/([a-z0-9]+)/i);
+    if (m) return { platform: 'reddit', pid: m[1].toLowerCase(), kind: 'post', url: 'https://www.reddit.com/comments/' + m[1], extra: {} };
+    m = u.pathname.match(/^\/r\/(\w+)\/s\/(\w+)/);
+    if (m) return { platform: 'reddit', pid: null, short: true, author: 'r/' + m[1], url: u.href, extra: { sub: m[1] } };
+    return null;
+  },
+  createPlayer(it, host, opt) {
+    const x = it.extra || {};
+    const base = x.sub ? `https://embed.reddit.com/r/${x.sub}/comments/${it.pid}/${x.slug || ''}` : `https://embed.reddit.com/comments/${it.pid}/`;
+    return new IF.players.Frame(it, host, opt, base.replace(/\/?$/, '/') + '?embed=true&theme=dark&showmedia=true&showmore=false&depth=1&ref_source=embed');
+  }
+});
+})();
+</script>
+
+<script>
+/* ===== players: official embeds; play/pause/mute over postMessage where the platform supports it ===== */
+(() => {
+const live = new Set();
+addEventListener('message', e => { for (const p of live) if (p.iframe && e.source === p.iframe.contentWindow) { p.onMessage(e); break; } });
+
+class Base {
+  constructor(item, host, opt, src) {
+    this.item = item; this.opt = opt; this.state = -1; this.ready = false; this.queue = []; this.uid = Math.random().toString(36).slice(2);
+    const f = this.iframe = document.createElement('iframe');
+    f.src = src || this.src();
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write';
+    f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.title = (item.title || IF.platforms.name(item.platform) + ' post').slice(0, 80);
+    f.addEventListener('load', () => this.onLoad());
+    host.appendChild(f); live.add(this);
+  }
+  onLoad() { this.loaded = true; }
+  onMessage() { }
+  setState(s) { this.state = s; this.opt.onState?.(s); }
+  checkPlaying() {
+    clearTimeout(this.pc);
+    this.pc = setTimeout(() => {
+      if (!this.wantPlay || this.state === 1 || this.state === 3) return;
+      if (!this.opt.isMuted()) this.opt.onAutoplayBlocked?.();
+      else if (!this.retried) { this.retried = true; this.play(); }
+    }, 3000);
+  }
+  destroy() { live.delete(this); clearInterval(this.hs); clearTimeout(this.pc); try { this.iframe.src = 'about:blank'; } catch { } this.iframe.remove(); }
+  play() { } pause() { } setMuted() { }
+}
+
+/* YouTube IFrame embed controlled with the documented postMessage protocol */
+class YT extends Base {
+  get controllable() { return true; }
+  src() {
+    const id = this.item.pid;
+    const p = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', controls: '1', mute: '1', loop: this.opt.loop ? '1' : '0', playlist: id, iv_load_policy: '3' });
+    if (/^https?:$/.test(location.protocol)) p.set('origin', location.origin);
+    return `https://www.youtube.com/embed/${id}?${p}`;
+  }
+  onLoad() { super.onLoad(); let n = 0; clearInterval(this.hs); this.hs = setInterval(() => { if (this.ready || n++ > 40) { clearInterval(this.hs); return; } this.post({ event: 'listening', id: this.uid, channel: 'widget' }); }, 250); }
+  post(o) { try { this.iframe.contentWindow.postMessage(JSON.stringify(o), 'https://www.youtube.com'); } catch { } }
+  cmd(func, args = []) { if (!this.ready) { this.queue.push([func, args]); return; } this.post({ event: 'command', func, args, id: this.uid, channel: 'widget' }); }
+  markReady() { if (this.ready) return; this.ready = true; clearInterval(this.hs); const q = this.queue; this.queue = []; q.forEach(([f, a]) => this.cmd(f, a)); }
+  onMessage(e) {
+    let d = e.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return; } }
+    if (!d || !d.event) return;
+    if (d.event === 'onReady') this.markReady();
+    else if (d.event === 'initialDelivery') setTimeout(() => this.markReady(), 400);
+    else if (d.event === 'infoDelivery' && d.info) { if (typeof d.info.playerState === 'number') this.setState(d.info.playerState); if (d.info.duration) this.duration = d.info.duration; }
+    else if (d.event === 'onStateChange') this.setState(+d.info);
+    else if (d.event === 'onError') {
+      const c = +d.info;
+      this.opt.onError?.(c === 101 || c === 150 ? 'The creator doesn\'t allow this video to play outside YouTube.' : c === 153 ? 'YouTube blocked the player because this page has no web address. Open the app from its website (like GitHub Pages), not as a file.' : c === 100 ? 'This video was removed or made private.' : 'YouTube couldn\'t play this video.');
+    }
+  }
+  play() { this.wantPlay = true; this.cmd('playVideo'); this.checkPlaying(); }
+  pause() { this.wantPlay = false; this.cmd('pauseVideo'); }
+  setMuted(m) { this.cmd(m ? 'mute' : 'unMute'); }
+}
+
+/* TikTok Embed Player (player/v1) with its documented host<->player messages */
+class TT extends Base {
+  get controllable() { return true; }
+  src() { const p = new URLSearchParams({ autoplay: '0', loop: this.opt.loop ? '1' : '0', music_info: '1', description: '1', rel: '0', controls: '1', closed_caption: '1', native_context_menu: '0' }); return `https://www.tiktok.com/player/v1/${this.item.pid}?${p}`; }
+  post(type, value) { try { this.iframe.contentWindow.postMessage({ 'x-tiktok-player': true, type, value }, 'https://www.tiktok.com'); } catch { } }
+  cmd(type, value) { if (!this.ready) { this.queue.push([type, value]); return; } this.post(type, value); }
+  onMessage(e) {
+    let d = e.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return; } }
+    if (!d || !d['x-tiktok-player']) return;
+    switch (d.type) {
+      case 'onPlayerReady': if (!this.ready) { this.ready = true; const q = this.queue; this.queue = []; q.forEach(([t, v]) => this.post(t, v)); } break;
+      case 'onStateChange': this.setState(+d.value); break;
+      case 'onCurrentTime': if (d.value?.duration) this.duration = d.value.duration; break;
+      case 'onPlayerError': { const c = d.value?.errorCode; if (c === 3002) this.opt.onAutoplayBlocked?.(); else this.opt.onError?.(c === 1001 ? 'This TikTok was removed or made private.' : 'TikTok couldn\'t play this video right now.'); break; }
+    }
+  }
+  play() { this.wantPlay = true; this.cmd('play'); this.checkPlaying(); }
+  pause() { this.wantPlay = false; this.cmd('pause'); }
+  setMuted(m) { this.cmd(m ? 'mute' : 'unMute'); }
+}
+
+/* Instagram / Reddit: their embeds have no playback API, so the app mounts them only while on screen */
+class Frame extends Base {
+  get controllable() { return false; }
+}
+IF.players = { YT, TT, Frame, live };
+})();
+</script>
+
+<script>
+/* ===== dedup: repost detection across platforms (independent of platform modules) =====
+   Signals that a browser app can legitimately read: platform IDs, captions/titles, creator names,
+   durations, and a perceptual hash (dHash) of the cover image when the image host allows it.
+   Raw video frames and audio are inside other sites' players and can't be read, and downloading
+   third-party media isn't permitted — so frame/audio fingerprinting isn't possible here. */
+(() => {
+const U = IF.util;
+const STOP = new Set('a an the and or but of to in on at for with from by is are was were be been it its this that these those i me my we our you your he she they them his her their what when where who how why not no yes so just than then too very can will would should could do does did have has had get got make made new video videos short shorts tiktok tiktoks reel reels instagram insta ig youtube yt reddit fyp foryou foryoupage viral trending trend subscribe follow like likes comment comments share watch part pt official clip clips full hd 4k amp lol omg via repost reposted credit credits'.split(' '));
+const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/https?:\/\/\S+/g, ' ').replace(/[#@]/g, ' ').replace(/[^\p{L}\p{N}\s]+/gu, ' ').split(/\s+/).filter(w => (w.length > 1 || /\d/.test(w)) && !STOP.has(w));
+const normAuthor = s => String(s || '').toLowerCase().replace(/^@|^r\//, '').replace(/[^\p{L}\p{N}]/gu, '');
+function trigrams(s) { const t = new Set(); const x = ' ' + s + ' '; for (let i = 0; i < x.length - 2; i++) t.add(x.slice(i, i + 3)); return t; }
+function jac(a, b) { if (!a.size || !b.size) return 0; let i = 0; const [s, l] = a.size < b.size ? [a, b] : [b, a]; for (const x of s) if (l.has(x)) i++; return i / (a.size + b.size - i); }
+const POP = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4];
+function ham(a, b) { let d = 0; for (let i = 0; i < 16; i++) d += POP[parseInt(a[i], 16) ^ parseInt(b[i], 16)]; return d; }
+function fp(it) {
+  const toks = [...new Set(norm([it.title, it.note].filter(Boolean).join(' ')))].slice(0, 40);
+  const nums = toks.filter(t => /^\d+$/.test(t)).sort().join(',');
+  return { key: it.key, author: normAuthor(it.author), toks, tset: new Set(toks), tri: trigrams(toks.join(' ')), dur: it.dur || null, hash: it.extra?.hash || null, nums };
+}
+function sim(a, b) {
+  if (a.key === b.key) return 1;
+  let s = 0, w = 0, hs = null;
+  if (a.toks.length >= 3 && b.toks.length >= 3) { const j = jac(a.tset, b.tset); const t = (a.tri && b.tri) ? jac(a.tri, b.tri) : 0; s += Math.max(j, t * 0.95) * 0.6; w += 0.6; }
+  else if (a.toks.length && a.toks.join(' ') === b.toks.join(' ') && a.toks.join(' ').length >= 12) { s += 0.54; w += 0.6; }
+  if (a.hash && b.hash) { hs = 1 - ham(a.hash, b.hash) / 64; const hn = U.clamp((hs - 0.72) / 0.22, 0, 1); s += hn * 0.5; w += 0.5; }
+  if (!w) return 0;
+  let r = s / w;
+  if (hs != null) { if (hs >= 0.9) r = Math.max(r, hs - 0.06); else if (hs < 0.55) r -= 0.2; }
+  if (a.dur && b.dur) { const dd = Math.abs(a.dur - b.dur); if (dd <= 1.5) r += 0.06; else if (dd > 6) r -= 0.3; }
+  if (a.author && b.author && a.author === b.author) r += 0.05;
+  if (a.nums && b.nums && a.nums !== b.nums) r -= 0.3;
+  return U.clamp(r, 0, 1);
+}
+class Index {
+  constructor() { this.byTok = new Map(); this.hashed = []; this.byKey = new Map(); }
+  add(f, ref) { const e = { fp: f, ref }; this.byKey.set(f.key, e); for (const t of f.toks.slice(0, 16)) { let a = this.byTok.get(t); if (!a) this.byTok.set(t, a = []); a.push(e); } if (f.hash) this.hashed.push(e); return e; }
+  remove(key) { const e = this.byKey.get(key); if (e) { e.dead = true; this.byKey.delete(key); } }
+  setHash(key, h) { const e = this.byKey.get(key); if (e && !e.fp.hash) { e.fp.hash = h; this.hashed.push(e); } }
+  find(f, th, o = {}) {
+    if (!o.exclude) { const ex = this.byKey.get(f.key); if (ex && !ex.dead) return { e: ex, s: 1 }; }
+    const cand = new Set();
+    for (const t of f.toks.slice(0, 16)) { const a = this.byTok.get(t); if (a) for (const e of a) cand.add(e); }
+    if (f.hash) for (const e of this.hashed) cand.add(e);
+    let best = null;
+    for (const e of cand) {
+      if (e.dead || e.fp.key === o.exclude || e.fp.key === f.key) continue;
+      if (o.diffCreators && f.author && e.fp.author && f.author !== e.fp.author) continue;
+      const s = sim(f, e.fp);
+      if (s >= th && (!best || s > best.s)) best = { e, s };
+    }
+    return best;
+  }
+}
+/* dHash of the cover image, after trimming letterbox bars; null when the host doesn't allow reading pixels */
+function dhashImg(img) {
+  /* 1) find letterbox / pillarbox bars on a 160px copy */
+  const W = 160, H = 160, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data, L = (x, y) => { const i = (y * W + x) * 4; return d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114; };
+  let top = 0, bot = H - 1, left = 0, right = W - 1;
+  const row = y => { let s = 0; for (let x = 0; x < W; x++) s += L(x, y); return s / W; };
+  const col = x => { let s = 0; for (let y = top; y <= bot; y++) s += L(x, y); return s / (bot - top + 1); };
+  while (top < H / 3 && row(top) < 24) top++; while (bot > H * 2 / 3 && row(bot) < 24) bot--;
+  while (left < W / 3 && col(left) < 24) left++; while (right > W * 2 / 3 && col(right) < 24) right--;
+  /* 2) step inside the edges (blended bar pixels, platform watermarks) */
+  const iw = right - left + 1, ih = bot - top + 1, mx = Math.max(1, iw * 0.06), my = Math.max(1, ih * 0.06);
+  const kx = img.naturalWidth / W, ky = img.naturalHeight / H;
+  /* 3) average into a 9x8 grid from a 72x64 copy (box filter, stable across resolutions) */
+  const c2 = document.createElement('canvas'); c2.width = 72; c2.height = 64;
+  const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.imageSmoothingQuality = 'high';
+  g2.drawImage(img, (left + mx) * kx, (top + my) * ky, (iw - 2 * mx) * kx, (ih - 2 * my) * ky, 0, 0, 72, 64);
+  const q = g2.getImageData(0, 0, 72, 64).data, cell = [];
+  for (let cy = 0; cy < 8; cy++) for (let cx = 0; cx < 9; cx++) { let s = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const i = ((cy * 8 + y) * 72 + cx * 8 + x) * 4; s += q[i] * .299 + q[i + 1] * .587 + q[i + 2] * .114; } cell.push(s / 64); }
+  let bits = '', ones = 0;
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const bit = cell[y * 9 + x] > cell[y * 9 + x + 1] ? 1 : 0; ones += bit; bits += bit; }
+  if (ones < 4 || ones > 60) return null;
+  let hex = ''; for (let k = 0; k < 64; k += 4) hex += parseInt(bits.slice(k, k + 4), 2).toString(16);
+  return hex;
+}
+function hashImage(url) {
+  return new Promise(res => {
+    if (!url) return res(null);
+    const img = new Image(); img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+    const t = setTimeout(() => res(null), 8000);
+    img.onload = () => { clearTimeout(t); try { res(dhashImg(img)); } catch { res(null); } };
+    img.onerror = () => { clearTimeout(t); res(null); };
+    img.src = url;
+  });
+}
+const THRESH = { low: 0.88, medium: 0.74, high: 0.62 };
+const QUALITY = { youtube: 3, tiktok: 2.6, instagram: 1.6, reddit: 1.2 };
+const quality = it => (QUALITY[it.platform] || 1) + (it.kind === 'link' ? -2 : 0) + (it.extra?.unavailable ? -10 : 0) + (it.thumb ? 0.1 : 0);
+IF.dedup = { norm, normAuthor, fp, sim, Index, hashImage, THRESH, quality, ham };
+})();
+</script>
+
+<script>
+/* ===== ranking + personalisation (independent of platform modules) ===== */
+(() => {
+const U = IF.util, S = IF.S, D = IF.dedup;
+const textOf = it => (it._text ??= [it.title, it.note, (it.tags || []).join(' '), it.author, it.extra?.sub ? 'r/' + it.extra.sub : '', it.extra?.desc || ''].join(' ').toLowerCase());
+const compactOf = it => (it._ctext ??= textOf(it).replace(/[\s#_\-.]+/g, ''));
+function termMatch(it, term) {
+  const t = String(term).toLowerCase().replace(/^#/, '').trim(); if (!t) return false;
+  if (textOf(it).includes(t)) return true;
+  const c = t.replace(/[\s#_\-.]+/g, ''); return c.length >= 3 && compactOf(it).includes(c);
+}
+function topicRel(it, topic) {
+  const n = topic.terms.filter(t => termMatch(it, t)).length;
+  let r = topic.all ? (n === topic.terms.length ? 1 : (n / topic.terms.length) * 0.5) : (n ? 1 : 0);
+  if (it.topicIds?.includes(topic.id)) r = Math.max(r, 0.7);
+  return r;
+}
+function rel(it, topics) {
+  if (!topics.length) return 0;
+  let best = 0, hits = 0;
+  for (const t of topics) { const r = topicRel(it, t); if (r >= 0.5) hits++; best = Math.max(best, r); }
+  return best + (hits > 1 ? Math.min(0.3, 0.15 * (hits - 1)) : 0);
+}
+function trend(it, now) {
+  const ref = it.publishedAt || it.addedAt || now;
+  const ageH = Math.max(0.5, (now - ref) / 36e5);
+  const s = it.stats || {}; let v = s.views || 0; const l = s.likes || 0, c = s.comments || 0, sh = s.shares || 0;
+  if (!v && (l || c)) v = (l + c) * 25;
+  let base;
+  if (v > 0) { const pop = Math.log10(1 + v), vel = Math.log10(1 + v / ageH), eng = Math.min((l + 2 * c + 3 * sh) / v, 0.25); base = 0.35 * pop + 0.45 * vel + 4 * eng + 0.15 * Math.log10(1 + l + c); }
+  else base = 2.6;
+  return base * Math.pow(1 + ageH / 24, -0.8); /* gravity: old viral posts fade instead of dominating */
+}
+function aff(it) {
+  const a = S().aff; let s = 0;
+  for (const t of new Set(D.norm(it.title + ' ' + (it.tags || []).slice(0, 5).join(' ')))) s += (a.tok[t] || 0) * 0.3;
+  const au = D.normAuthor(it.author); if (au) s += a.cre[it.platform + ':' + au] || 0;
+  if (it.category) s += (a.cat[it.category] || 0) * 0.5;
+  return Math.tanh(s / 6);
+}
+function prune(o, max) { const k = Object.keys(o); if (k.length <= max) return; k.sort((x, y) => Math.abs(o[x]) - Math.abs(o[y])).slice(0, k.length - max).forEach(x => delete o[x]); }
+function learn(it, w) {
+  const a = S().aff;
+  for (const t of new Set(D.norm(it.title + ' ' + (it.tags || []).slice(0, 5).join(' ')).slice(0, 10))) a.tok[t] = U.clamp((a.tok[t] || 0) + w, -10, 10);
+  const au = D.normAuthor(it.author); if (au) { const k = it.platform + ':' + au; a.cre[k] = U.clamp((a.cre[k] || 0) + w * 1.2, -10, 10); }
+  if (it.category) a.cat[it.category] = U.clamp((a.cat[it.category] || 0) + w * 0.5, -10, 10);
+  prune(a.tok, 800); prune(a.cre, 400); IF.store.save();
+}
+function dwell(it, sec, dur) { if (sec < 1.8) learn(it, -0.25); else if (sec >= 8 || (dur && sec >= dur * 0.6)) learn(it, 0.5); }
+function blocked(it) {
+  const h = S().hidden;
+  if (h.posts.includes(it.key)) return true;
+  const au = D.normAuthor(it.author);
+  if (au && h.creators.some(c => c.platform === it.platform && c.a === au)) return true;
+  return h.keywords.some(k => termMatch(it, k));
+}
+function less(it) { let f = 1; for (const l of S().hidden.less) { if (l.type === 'category' ? it.category === l.value : termMatch(it, l.value)) f *= 0.35; } return f; }
+function diversify(arr, prev) {
+  const out = [], pool = arr.slice(), recent = prev.slice();
+  while (pool.length) {
+    let pick = 0;
+    for (let i = 0; i < Math.min(pool.length, 6); i++) {
+      const c = pool[i], l3 = recent.slice(-3), l2 = recent.slice(-2);
+      const sameAuthor = c.author && l3.some(x => x.author === c.author && x.platform === c.platform);
+      const samePlat = l2.length === 2 && l2.every(x => x.platform === c.platform);
+      if (!sameAuthor && !samePlat) { pick = i; break; }
+    }
+    const [c] = pool.splice(pick, 1); out.push(c); recent.push(c);
+  }
+  return out;
+}
+const trendingScore = (it, now) => trend(it, now) * (1 + 0.15 * aff(it)) * less(it);
+/* Custom: topic match dominates (posts matching every part of a combination come first), then popularity, freshness and learned interest */
+const customScore = (it, now) => { const ageH = Math.max(0.5, (now - (it.publishedAt || it.addedAt || now)) / 36e5); return (4 * (it._rel || 0) + 0.6 * Math.min(trend(it, now) / 4, 1.5) + 0.4 * Math.exp(-ageH / 168) + 0.6 * aff(it)) * less(it); };
+IF.rank = { textOf, termMatch, topicRel, rel, trend, aff, learn, dwell, blocked, less, diversify, trendingScore, customScore };
+})();
+</script>
+
+<script>
+/* ===== feed controller ===== */
+(() => {
+const U = IF.util, S = IF.S, D = IF.dedup, R = IF.rank, P = IF.platforms, I = IF.icons;
+
+/* Seen history: lets the app skip a repost of something you already watched, even weeks later */
+IF.seen = (() => {
+  let idx = null, keys = null;
+  const build = () => { idx = new D.Index(); keys = new Set(); for (const r of S().seen) { keys.add(r.k); idx.add({ key: r.k, author: r.a || '', toks: r.t || [], tset: new Set(r.t || []), tri: null, dur: r.d || null, hash: r.h || null, nums: r.n || '' }, r); } };
+  return {
+    has: k => { if (!idx) build(); return keys.has(k); },
+    find: (f, th, o) => { if (!idx) build(); return idx.find(f, th, o); },
+    add(it) {
+      if (!idx) build(); if (keys.has(it.key)) return;
+      const f = D.fp(it), r = { k: it.key, p: it.platform, a: f.author, t: f.toks.slice(0, 16), d: f.dur, h: f.hash, n: f.nums, ts: Date.now() };
+      const s = S(); s.seen.push(r);
+      if (s.seen.length > 1500) { s.seen.splice(0, s.seen.length - 1500); build(); } else { keys.add(r.k); idx.add({ ...f, tri: null }, r); }
+      IF.store.save();
+    },
+    setHash(key, h) { const r = S().seen.find(x => x.k === key); if (r && !r.h) { r.h = h; idx?.setHash(key, h); IF.store.save(); } },
+    clear() { S().seen = []; build(); IF.store.save(); },
+    count: () => S().seen.length
+  };
+})();
+
+/* A cached, paged source (YouTube trending, a topic search, an Instagram hashtag) */
+function makeSource(id, ttlMs, fetchPage) {
+  return {
+    id, pos: 0, failed: false,
+    get exhausted() { const c = S().cache[id]; return !!(c && c.done && this.pos >= c.items.length); },
+    async take(n) {
+      const s = S(); let c = s.cache[id];
+      if (!c || Date.now() - c.t > ttlMs) { c = s.cache[id] = { t: Date.now(), items: [], cursor: null, done: false }; this.pos = 0; }
+      let guard = 0;
+      while (c.items.length - this.pos < n && !c.done && guard++ < 3) {
+        const r = await fetchPage(c.cursor);
+        c.items.push(...r.items); c.cursor = r.cursor; c.done = !!r.done;
+        if (c.items.length > 200) { const drop = c.items.length - 200; c.items.splice(0, drop); this.pos = Math.max(0, this.pos - drop); }
+        IF.store.save();
+      }
+      const out = c.items.slice(this.pos, this.pos + n); this.pos += out.length;
+      return out.map(x => ({ ...x, extra: { ...x.extra }, topicIds: [...(x.topicIds || [])] }));
+    }
+  };
+}
+IF.makeSource = makeSource;
+
+class Feed {
+  constructor(name, el, cfg) {
+    Object.assign(this, { name, el, cfg });
+    this.items = []; this.slideEl = new Map(); this.keys = new Set(); this.players = new Map(); this.srcs = new Map(); this.taken = new Set();
+    this.active = null; this.visible = false; this.dirty = true; this.done = false; this.loading = false; this.allowSeen = false; this.gen = 0; this.hq = []; this.hBusy = 0;
+    this.io = new IntersectionObserver(es => { if (!this.visible) return; for (const e of es) if (e.isIntersecting && e.intersectionRatio >= 0.6 && e.target.dataset.key) this.activate(e.target.dataset.key); }, { root: el, threshold: [0.6] });
+    el.addEventListener('click', e => this.onClick(e));
+  }
+  src(id, make) { if (!this.srcs.has(id)) this.srcs.set(id, make()); return this.srcs.get(id); }
+  indexOf(key) { return this.items.findIndex(x => x.key === key); }
+  item(key) { return this.items.find(x => x.key === key); }
+  activeItem() { return this.active ? this.item(this.active) : null; }
+  activePlayer() { return this.active ? this.players.get(this.active) : null; }
+
+  show() {
+    this.visible = true;
+    if (this.dirty) { this.reset(); return; }
+    if (!this.items.length && !this.loading) { this.loadMore(); return; }
+    if (this.active) { this.mountWindow(); this.enterT = Date.now(); const p = this.players.get(this.active); if (p && S().prefs.play.autoplay) { p.setMuted(IF.ui.muted); p.play(); } }
+    else this.syncActive();
+  }
+  hide() {
+    if (this.active) this.leave(this.active);
+    this.visible = false;
+    for (const k of [...this.players.keys()]) this.unmount(k);
+  }
+  syncActive() { const h = this.el.clientHeight || 1; const i = Math.round(this.el.scrollTop / h); const it = this.items[U.clamp(i, 0, this.items.length - 1)]; if (it) { this.active = null; this.activate(it.key); } }
+  reset() {
+    this.gen++;
+    for (const k of [...this.players.keys()]) this.unmount(k);
+    this.io.disconnect();
+    this.el.innerHTML = ''; this.items = []; this.slideEl.clear(); this.keys.clear(); this.srcs.clear(); this.taken.clear(); this.hq = [];
+    this.dup = new D.Index(); this.active = null; this.done = false; this.loading = false; this.dirty = false; this.el.scrollTop = 0;
+    this.loadMore();
+  }
+
+  async loadMore() {
+    if (this.loading || this.done || this.cfg.static) return;
+    this.loading = true; const g = this.gen;
+    const tail = document.createElement('div');
+    if (this.items.length) { tail.className = 'slide tail'; tail.innerHTML = '<div class="spin"></div><div class="dimtxt">Loading more…</div>'; }
+    else { tail.className = 'empty'; tail.innerHTML = '<div style="display:grid;place-items:center;gap:12px"><div class="spin"></div><div class="dimtxt">Loading your feed…</div></div>'; }
+    this.el.appendChild(tail);
+    const errors = []; let added = 0;
+    try {
+      for (let round = 0; round < 3 && added < 3 && !this.done; round++) {
+        const r = await this.cfg.gather(this);
+        if (g !== this.gen) return;
+        errors.push(...r.errors);
+        added += this.ingest(r.cands);
+        if (r.exhausted) this.done = true;
+      }
+    } catch (e) { errors.push(e.message || String(e)); }
+    if (g !== this.gen) return;
+    tail.remove(); this.loading = false;
+    const errs = [...new Set(errors)];
+    if (!this.items.length) { this.renderEmpty(errs); return; }
+    if (errs.length) IF.ui.toast(errs[0], true);
+    if (this.done) this.endSlide();
+    if (!this.active && this.visible) this.syncActive();
+  }
+  renderEmpty(errs) { const d = document.createElement('div'); d.className = 'empty'; d.innerHTML = this.cfg.empty(errs, this); this.el.appendChild(d); }
+  endSlide() {
+    if (this.el.querySelector('.slide.end')) return;
+    const d = document.createElement('div'); d.className = 'slide end';
+    const dd = S().prefs.dedup;
+    d.innerHTML = `<div style="color:var(--acc)">${I.check.replace('<svg', '<svg width="44" height="44"')}</div><h2 style="margin:0">You're all caught up</h2><p class="dimtxt" style="max-width:300px;margin:0">${IF.stats.dups ? `${IF.stats.dups} repost${IF.stats.dups > 1 ? 's were' : ' was'} hidden along the way. ` : ''}Add more topics or links, or check back later for new posts.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn pri" data-ui="refresh">${I.refresh}Refresh</button><button class="btn" data-ui="add">${I.plus}Add links</button>${dd.hideWatched && !this.allowSeen ? '<button class="btn" data-end="seen">Show watched posts too</button>' : ''}</div>`;
+    this.el.appendChild(d);
+  }
+  reopen() { this.done = false; this.el.querySelector('.slide.end')?.remove(); this.el.querySelector('.empty')?.remove(); }
+
+  /* filter, dedup, score and append a batch of candidates */
+  ingest(cands, o = {}) {
+    const dd = S().prefs.dedup, th = D.THRESH[dd.level] || D.THRESH.medium, now = Date.now(), acc = [];
+    for (const raw of cands) {
+      const it = { ...raw, extra: { ...raw.extra }, alsoOn: [...(raw.alsoOn || [])] };
+      if (this.keys.has(it.key) || R.blocked(it) || !this.cfg.platformOn(it.platform)) continue;
+      if (dd.hideWatched && !this.allowSeen && IF.seen.has(it.key)) continue;
+      if (this.cfg.relevance) { it._rel = this.cfg.relevance(it); if (it._rel < 0.5) continue; }
+      const f = D.fp(it), opts = { diffCreators: dd.diffCreators };
+      const m = this.dup.find(f, th, opts);
+      if (m) {
+        if (dd.hide) { this.mergeInto(m.e.ref, it); IF.stats.dups++; continue; }
+        it._dupOf = m.e.ref.platform;
+      } else {
+        const sm = IF.seen.find(f, th, opts);
+        if (sm && sm.e.ref.k !== it.key) { if (dd.hide) { IF.stats.dups++; this.keys.add(it.key); continue; } it._dupOf = sm.e.ref.p; it._seenDup = true; }
+      }
+      it._score = this.cfg.score(it, now);
+      this.dup.add(f, it); this.keys.add(it.key); acc.push(it);
+    }
+    acc.sort((a, b) => b._score - a._score);
+    const ordered = R.diversify(acc, this.items.slice(-3));
+    let after = o.afterActive ? this.indexOf(this.active) : -1;
+    for (const it of ordered) { if (after >= 0) this.insertAt(it, ++after); else this.append(it); }
+    this.queueHashes(ordered);
+    return ordered.length;
+  }
+  ref(it) { return { platform: it.platform, url: it.url, author: it.author, title: it.title, key: it.key }; }
+  /* keep one version: swap in the better copy if the user hasn't reached it yet */
+  mergeInto(host, dup) {
+    this.keys.add(dup.key);
+    const hi = this.indexOf(host.key), ai = this.indexOf(this.active);
+    if (hi > ai && D.quality(dup) > D.quality(host) && !this.players.has(host.key)) {
+      dup.alsoOn = [...host.alsoOn, this.ref(host)]; dup._score = host._score; dup._rel = host._rel;
+      this.items[hi] = dup; this.dup.remove(host.key); this.dup.add(D.fp(dup), dup);
+      const old = this.slideEl.get(host.key), el = this.buildSlide(dup);
+      this.io.unobserve(old); old.replaceWith(el); this.slideEl.delete(host.key); this.io.observe(el);
+    } else { host.alsoOn.push(this.ref(dup)); this.refreshAlso(host); }
+  }
+  refreshAlso(it) { const el = this.slideEl.get(it.key); if (!el) return; const n = el.querySelector('.alsowrap'); if (n) n.innerHTML = IF.ui.alsoHTML(it); const r = el.querySelector('.rail [data-act="also"]'); if (r) r.hidden = !it.alsoOn.length; }
+
+  /* background perceptual hashing of cover images, then a second dedup pass */
+  queueHashes(items) { for (const it of items) if (it.thumb && (it.platform === 'youtube' || it.platform === 'tiktok') && !it.extra.hash) this.hq.push(it); this.pump(); }
+  pump() {
+    while (this.hBusy < 2 && this.hq.length) {
+      const it = this.hq.shift(), g = this.gen; this.hBusy++;
+      D.hashImage(it.thumb).then(h => { this.hBusy--; if (g === this.gen && h) this.onHash(it, h); this.pump(); });
+    }
+  }
+  onHash(it, h) {
+    it.extra.hash = h; this.dup.setHash(it.key, h); IF.seen.setHash(it.key, h);
+    for (const c of Object.values(S().cache)) { const x = c.items?.find(y => y.key === it.key); if (x) x.extra = { ...x.extra, hash: h }; }
+    const dd = S().prefs.dedup; if (!dd.hide) return;
+    const th = D.THRESH[dd.level] || D.THRESH.medium, f = D.fp(it), o = { diffCreators: dd.diffCreators, exclude: it.key };
+    const ai = this.indexOf(this.active), ii = this.indexOf(it.key); if (ii < 0) return;
+    const m = this.dup.find(f, th, o);
+    if (m) {
+      const other = m.e.ref, oi = this.indexOf(other.key); if (oi < 0) return;
+      /* drop a copy the user hasn't reached yet; if both are ahead, drop the one that plays less reliably */
+      const canDrop = (x, xi) => xi > ai && !this.players.has(x.key);
+      let drop = null;
+      if (canDrop(it, ii) && canDrop(other, oi)) drop = D.quality(it) >= D.quality(other) ? other : it;
+      else if (canDrop(it, ii)) drop = it; else if (canDrop(other, oi)) drop = other;
+      if (!drop) return;
+      const keep = drop === it ? other : it;
+      keep.alsoOn.push(this.ref(drop), ...drop.alsoOn); this.refreshAlso(keep); this.removeItem(drop.key); IF.stats.dups++;
+      return;
+    }
+    const sm = IF.seen.find(f, th, o);
+    if (sm && ii > ai && !this.players.has(it.key)) { this.removeItem(it.key); IF.stats.dups++; }
+  }
+
+  buildSlide(it) {
+    const el = document.createElement('div');
+    const pm = P.by[it.platform], ctl = pm.controllable && it.kind !== 'link';
+    el.className = 'slide' + (ctl ? '' : ' static'); el.dataset.key = it.key;
+    el.innerHTML = IF.ui.slideHTML(it, ctl);
+    if (it.thumb) { el.querySelector('.bg').style.backgroundImage = 'url(' + JSON.stringify(it.thumb) + ')'; const img = el.querySelector('img.poster'); if (img) { img.src = it.thumb; img.onerror = () => img.remove(); } }
+    this.slideEl.set(it.key, el);
+    return el;
+  }
+  append(it) { const el = this.buildSlide(it); const tail = this.el.querySelector('.slide.tail,.slide.end,.empty'); this.el.insertBefore(el, tail); this.items.push(it); this.io.observe(el); }
+  insertAt(it, i) { const el = this.buildSlide(it); const ref = this.items[i] ? this.slideEl.get(this.items[i].key) : this.el.querySelector('.slide.tail,.slide.end,.empty'); this.el.insertBefore(el, ref || null); this.items.splice(i, 0, it); this.io.observe(el); }
+  removeItem(key, { next } = {}) {
+    const i = this.indexOf(key); if (i < 0) return;
+    const el = this.slideEl.get(key), wasActive = this.active === key;
+    if (wasActive) { this.leave(key); this.active = null; }
+    this.unmount(key); this.io.unobserve(el); this.dup?.remove(key);
+    const nextEl = this.slideEl.get(this.items[i + 1]?.key) || this.slideEl.get(this.items[i - 1]?.key);
+    el.remove(); this.slideEl.delete(key); this.items.splice(i, 1);
+    if (wasActive || next) { if (nextEl) { nextEl.scrollIntoView({ block: 'start' }); this.activate(nextEl.dataset.key); } else if (!this.items.length) { this.done = false; this.loadMore(); } }
+    if (this.indexOf(this.active) >= this.items.length - 3) this.loadMore();
+  }
+
+  activate(key) {
+    if (!this.visible || this.active === key || !this.slideEl.has(key)) return;
+    if (this.active) this.leave(this.active);
+    this.active = key; this.enterT = Date.now();
+    this.mountWindow();
+    const p = this.players.get(key), it = this.item(key);
+    if (p && S().prefs.play.autoplay) { p.setMuted(IF.ui.muted); p.play(); }
+    if (p && !S().prefs.play.autoplay) this.slideEl.get(key).classList.add('paused');
+    clearTimeout(this.seenT); this.seenT = setTimeout(() => { if (this.active === key && !this.cfg.static) IF.seen.add(it); }, 1500);
+    if (this.indexOf(key) >= this.items.length - 4) this.loadMore();
+  }
+  leave(key) {
+    clearTimeout(this.seenT);
+    const p = this.players.get(key), it = this.item(key);
+    p?.pause(); this.slideEl.get(key)?.classList.remove('ctl');
+    if (it && !this.cfg.static) R.dwell(it, (Date.now() - (this.enterT || Date.now())) / 1000, p?.duration || it.dur);
+  }
+  mountWindow() {
+    const i = this.indexOf(this.active), pre = +S().prefs.play.preload || 0;
+    this.items.forEach((it, j) => {
+      const pm = P.by[it.platform], ctl = pm.controllable && it.kind !== 'link';
+      /* active post, the next `pre` posts, and the previous one (paused) so swiping back is instant */
+      const want = it.kind !== 'link' && !it.extra.unavailable && (j === i || (ctl && ((j > i && j <= i + pre) || (pre > 0 && j === i - 1))));
+      const has = this.players.has(it.key);
+      if (want && !has) this.mount(it); else if (!want && has) this.unmount(it.key);
+    });
+  }
+  mount(it) {
+    const el = this.slideEl.get(it.key); if (!el) return;
+    const host = el.querySelector('.media');
+    const p = P.by[it.platform].createPlayer(it, host, {
+      loop: S().prefs.play.loop, isMuted: () => IF.ui.muted,
+      onError: msg => this.unavailable(it, msg),
+      onAutoplayBlocked: () => IF.ui.autoplayBlocked(this, it),
+      onState: s => { el.classList.toggle('paused', s === 2); if (s === 0 && !S().prefs.play.loop && this.active === it.key) this.next(); }
+    });
+    this.players.set(it.key, p); el.classList.add('live');
+  }
+  unmount(key) { const p = this.players.get(key); if (!p) return; p.destroy(); this.players.delete(key); this.slideEl.get(key)?.classList.remove('live', 'paused'); }
+  unavailable(it, msg) {
+    it.extra.unavailable = true; this.unmount(it.key);
+    const el = this.slideEl.get(it.key); if (el) { el.classList.add('gone'); el.querySelector('.unav p').textContent = msg; }
+    const sv = S().saved.find(s => s.key === it.key); if (sv) { sv.unavailable = true; IF.store.save(); }
+  }
+  next(dir = 1) { const i = this.indexOf(this.active); const it = this.items[i + dir]; const el = it && this.slideEl.get(it.key); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  togglePlay(key) {
+    const p = this.players.get(key), el = this.slideEl.get(key); if (!el) return;
+    if (!p) { if (this.active === key) this.mountWindow(); return; }
+    if (p.state === 1 || p.state === 3) { p.pause(); el.classList.add('paused'); } else { p.setMuted(IF.ui.muted); p.play(); el.classList.remove('paused'); }
+  }
+  onClick(e) {
+    const t = e.target;
+    if (t.closest('[data-end="seen"]')) { this.allowSeen = true; this.reset(); return; }
+    const sl = t.closest('.slide[data-key]'); if (!sl) return;
+    const key = sl.dataset.key, it = this.item(key); if (!it) return;
+    if (t.closest('.shield')) {
+      if (!S().prefs.play.tapPause) return;
+      const now = Date.now();
+      if (now - (this.lastTap || 0) < 300 && this.lastTapKey === key) { clearTimeout(this.tapT); this.lastTap = 0; IF.ui.save(it, true); IF.ui.heart(sl); return; }
+      this.lastTap = now; this.lastTapKey = key; clearTimeout(this.tapT);
+      this.tapT = setTimeout(() => this.togglePlay(key), 300);
+      return;
+    }
+    const a = t.closest('[data-act]'); if (!a) return;
+    const act = a.dataset.act;
+    if (act === 'save') IF.ui.save(it);
+    else if (act === 'more') IF.ui.moreSheet(this, it);
+    else if (act === 'also') IF.ui.alsoSheet(it);
+    else if (act === 'next') this.next();
+    else if (act === 'controls') { sl.classList.toggle('ctl'); IF.ui.toast(sl.classList.contains('ctl') ? 'Player controls on. Tap the hand again to go back to swiping.' : 'Swipe mode on.'); }
+  }
+}
+IF.Feed = Feed;
+})();
+</script>
+
+<script>
+/* ===== ui ===== */
+(() => {
+const U = IF.util, S = IF.S, D = IF.dedup, R = IF.rank, P = IF.platforms, I = IF.icons, esc = U.esc;
+const ui = IF.ui = { muted: S().prefs.play.muted, customSel: 'all' };
+const fileMode = location.protocol === 'file:';
+
+/* ---------- toast ---------- */
+let toastT;
+ui.toast = (msg, err, action) => {
+  const t = U.$('#toast'); t.className = err ? 'err' : ''; t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button>${esc(action.label)}</button>` : ''}`;
+  if (action) t.querySelector('button').onclick = () => { action.fn(); t.classList.remove('on'); };
+  requestAnimationFrame(() => t.classList.add('on'));
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), action ? 5000 : 3400);
+};
+
+/* ---------- sheets ---------- */
+ui.sheet = (html, onMount, onClose) => {
+  const w = document.createElement('div'); w.className = 'sheet-wrap';
+  w.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  document.body.appendChild(w);
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; w.remove(); document.removeEventListener('keydown', esck); onClose?.(); };
+  const esck = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', esck);
+  w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-close]')) close(); });
+  onMount?.(w.querySelector('.sheet'), close);
+  return close;
+};
+ui.sheetOpen = () => !!document.querySelector('.sheet-wrap');
+
+/* ---------- slide markup ---------- */
+const srcLabel = it => it.origin === 'link' ? 'Added by you' : it.origin === 'trending' ? `Trending on ${P.name(it.platform)}` : (it.origin === 'topic' ? 'From your topics' : '');
+ui.alsoHTML = it => {
+  if (!it.alsoOn?.length || !S().prefs.dedup.showSources) return '';
+  const plats = [...new Set(it.alsoOn.map(a => a.platform))];
+  return `<button class="tag" data-act="also">${plats.map(p => P.icon(p)).join('')} Also posted on ${plats.map(P.name).join(', ')}</button>`;
+};
+ui.slideHTML = (it, ctl) => {
+  const pm = P.by[it.platform];
+  const saved = S().saved.some(s => s.key === it.key);
+  const meta = [it.stats?.views ? U.fmtNum(it.stats.views) + ' views' : '', it.stats?.likes ? U.fmtNum(it.stats.likes) + ' likes' : '', it.publishedAt ? U.ago(it.publishedAt) : (it.addedAt ? 'added ' + U.ago(it.addedAt) : ''), srcLabel(it)].filter(Boolean);
+  let media;
+  if (it.kind === 'link') media = `<div class="ph">${pm.icon}<p>${esc(it.title || it.note || 'Shared ' + pm.name + ' link')}</p><small>This is a share link the app can't open on its own. Open it in ${pm.name}, then copy the full address from the browser to play it here.</small><a class="btn pri" href="${esc(it.url)}" target="_blank" rel="noopener">${I.open}Open in ${pm.name}</a></div>`;
+  else if (it.thumb) media = `<img class="poster" alt="" referrerpolicy="no-referrer">`;
+  else media = `<div class="ph">${pm.icon}<p>${esc(it.title || it.note || pm.name + ' post')}</p><small>${ctl ? 'Loading player…' : `Loads when it's on screen. ${pm.name} embeds can't be auto-played, so tap play inside the post.`}</small></div>`;
+  return `<div class="bg"></div><div class="media">${media}</div>
+  ${ctl ? `<div class="shield" aria-label="Tap to play or pause, double-tap to save"></div><div class="bigplay">${I.play}</div>` : ''}
+  <div class="heart">${I.bookmark}</div>
+  <div class="info"><div class="who">${pm.icon}<span>${esc(it.author || pm.name)}</span></div>
+    ${it.title || it.note ? `<div class="cap">${esc(it.title || it.note)}</div>` : ''}
+    <div class="meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</div>
+    <div class="alsowrap">${ui.alsoHTML(it)}</div>
+    ${it._dupOf && !S().prefs.dedup.hide ? `<span class="tag rep">${I.layers} Repost${it._seenDup ? ' of something you watched' : ''} · ${esc(P.name(it._dupOf))}</span>` : ''}
+  </div>
+  <div class="rail">
+    <a class="rbtn plat" href="${esc(it.url)}" target="_blank" rel="noopener" aria-label="Open on ${pm.name}"><span class="ic">${pm.icon}</span><span>Open</span></a>
+    <button class="rbtn save${saved ? ' on' : ''}" data-act="save" aria-pressed="${saved}"><span class="ic">${I.bookmark}</span><span class="lb">${saved ? 'Saved' : 'Save'}</span></button>
+    <button class="rbtn" data-act="also" ${it.alsoOn?.length ? '' : 'hidden'}><span class="ic">${I.layers}</span><span>Sources</span></button>
+    ${ctl ? `<button class="rbtn" data-act="controls"><span class="ic">${I.hand}</span><span>Controls</span></button>` : ''}
+    <button class="rbtn" data-act="more"><span class="ic">${I.more}</span><span>More</span></button>
+  </div>
+  <div class="unav"><p></p><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${I.open}Open on ${pm.name}</a><button class="btn" data-act="next">Next post</button></div>`;
+};
+ui.heart = sl => { const h = sl.querySelector('.heart'); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); };
+
+/* ---------- saving ---------- */
+const syncSave = (key, on) => U.$$('.slide').filter(s => s.dataset.key === key).forEach(s => { const b = s.querySelector('[data-act="save"]'); if (!b) return; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.lb').textContent = on ? 'Saved' : 'Save'; });
+ui.save = (it, forceOn) => {
+  const s = S(), i = s.saved.findIndex(x => x.key === it.key);
+  if (i >= 0) { if (forceOn) return; s.saved.splice(i, 1); IF.store.save(); syncSave(it.key, false); ui.toast('Removed from Saved'); }
+  else {
+    const snap = { key: it.key, platform: it.platform, pid: it.pid, kind: it.kind, url: it.url, title: it.title, note: it.note, author: it.author, thumb: it.thumb, dur: it.dur, extra: { igPath: it.extra?.igPath, sub: it.extra?.sub, slug: it.extra?.slug }, alsoOn: it.alsoOn || [], savedAt: Date.now() };
+    s.saved.unshift(snap); R.learn(it, 2); IF.store.save(); syncSave(it.key, true); ui.toast('Saved');
+  }
+  if (ui.tab === 'saved') renderSaved();
+};
+
+/* ---------- sound ---------- */
+const soundBtns = () => U.$$('[data-ui="sound"]').forEach(b => { b.innerHTML = ui.muted ? I.volOff : I.volOn; b.setAttribute('aria-label', ui.muted ? 'Turn sound on' : 'Mute'); b.setAttribute('aria-pressed', !ui.muted); });
+ui.setMuted = m => { ui.muted = m; soundBtns(); const f = ui.currentFeed(); const p = f?.activePlayer(); if (p) { p.setMuted(m); if (!m) p.play(); } };
+ui.autoplayBlocked = (feed, it) => { if (ui.muted) return; ui.muted = true; soundBtns(); const p = feed.players.get(it.key); p?.setMuted(true); p?.play(); ui.toast('Your browser blocked sound on autoplay. Tap the speaker to turn it on.'); };
+
+/* ---------- topics helpers ---------- */
+const activeTopics = () => { const t = S().topics; if (ui.customSel !== 'all') { const x = t.find(y => y.id === ui.customSel); return x ? [x] : []; } return t.filter(x => x.enabled); };
+const topicSig = t => U.hashStr(JSON.stringify([t.terms, t.all, S().prefs.region, S().prefs.shortsOnly, S().prefs.maxDur, S().prefs.searchDays]));
+
+/* ---------- feed sources ---------- */
+function pendingLinks(feed, filterFn, n) {
+  const s = S(), out = [];
+  for (const l of s.links) { if (out.length >= n) break; if (feed.keys.has(l.key) || feed.taken.has(l.key)) continue; if (!filterFn(l)) continue; feed.taken.add(l.key); out.push(l); }
+  return out;
+}
+async function gatherTrending(feed) {
+  const s = S(), f = s.prefs.filters.trending, out = [], errors = []; let live = 0;
+  const yt = P.by.youtube;
+  if (f.youtube && yt.configured()) {
+    const id = `yt:trend:${s.prefs.region}:${s.prefs.shortsOnly ? s.prefs.maxDur : 'any'}`;
+    const src = feed.src(id, () => IF.makeSource(id, 30 * 6e4, c => yt.trending(c)));
+    if (!src.failed && !src.exhausted) { live++; try { out.push(...await src.take(feed.items.length ? 12 : 20)); } catch (e) { src.failed = true; errors.push(e.message); } }
+  }
+  const links = pendingLinks(feed, l => l.feeds?.trending !== false && f[l.platform], 6);
+  out.push(...links);
+  if (links.length || s.links.some(l => !feed.keys.has(l.key) && !feed.taken.has(l.key) && l.feeds?.trending !== false && f[l.platform])) live++;
+  return { cands: out, errors, exhausted: live === 0 };
+}
+async function gatherCustom(feed) {
+  const s = S(), f = s.prefs.filters.custom, topics = activeTopics(), out = [], errors = []; let live = 0;
+  if (!topics.length) return { cands: [], errors, exhausted: true };
+  const yt = P.by.youtube, ig = P.by.instagram;
+  feed.rr = feed.rr || 0;
+  const picks = []; for (let i = 0; i < Math.min(3, topics.length); i++) picks.push(topics[(feed.rr + i) % topics.length]);
+  feed.rr = (feed.rr + picks.length) % topics.length;
+  const jobs = [];
+  for (const t of topics) {
+    const chosen = picks.includes(t);
+    if (f.youtube && yt.configured()) {
+      const id = 'yt:topic:' + topicSig(t);
+      const src = feed.src(id, () => IF.makeSource(id, s.prefs.topicTTL * 36e5, c => yt.topic(t, c)));
+      if (!src.failed && !src.exhausted) { live++; if (chosen) jobs.push(src.take(topics.length === 1 ? 12 : 6).then(r => r.map(x => ({ ...x, topicIds: [...new Set([...x.topicIds, t.id])] })), e => { src.failed = true; errors.push(e.message); return []; })); }
+    }
+    const tag = ig.connected() && f.instagram ? ig.tagFor(t) : null;
+    if (tag) {
+      const id = 'ig:tag:' + tag;
+      const src = feed.src(id, () => IF.makeSource(id, 6 * 36e5, c => ig.hashtagPage(tag, c)));
+      if (!src.failed && !src.exhausted) { live++; if (chosen) jobs.push(src.take(5).then(r => r.map(x => ({ ...x, topicIds: [...new Set([...x.topicIds, t.id])] })), e => { src.failed = true; errors.push(e.message); return []; })); }
+    }
+  }
+  for (const r of await Promise.all(jobs)) out.push(...r);
+  const ids = new Set(topics.map(t => t.id));
+  const links = pendingLinks(feed, l => f[l.platform] && ((l.feeds?.topics || []).some(x => ids.has(x)) || R.rel({ ...l, topicIds: l.feeds?.topics || [] }, topics) >= 0.5), 6)
+    .map(l => ({ ...l, topicIds: l.feeds?.topics || [] }));
+  out.push(...links);
+  if (links.length) live++;
+  return { cands: out, errors, exhausted: live === 0 };
+}
+
+/* ---------- empty states ---------- */
+const plat3 = `<span class="plist">${P.icon('tiktok')}${P.icon('instagram')}${P.icon('reddit')}</span>`;
+const whyHTML = `<details><summary>Why can't it pull TikTok, Instagram and Reddit automatically?</summary>
+  <ul><li><b>TikTok</b> has no trending or search API for apps like this. Its Research API is for academics, and its Display API only returns your own videos. Single videos can be embedded with TikTok's official player.</li>
+  <li><b>Instagram</b> has no trending feed. Hashtag search needs a Business or Creator account, a Meta developer app approved through App Review, and is capped at 30 hashtags per week. You can connect this in Settings if you have it.</li>
+  <li><b>Reddit</b> stopped approving new API apps and switched off RSS feeds in 2026. Single posts can still be embedded.</li></ul>
+  <p>This app doesn't scrape, so those three platforms come in through links you add.</p></details>`;
+function emptyTrending(errs, feed) {
+  const s = S(), yt = P.by.youtube;
+  const fileWarn = fileMode ? `<div class="card"><h3>${I.alert}Open this from a web address</h3><p>You opened the app as a file. YouTube won't play embeds that way. Upload it to GitHub Pages (or any website) and open that address instead.</p></div>` : '';
+  if (errs.length) return `${fileWarn}<h2>Couldn't load Trending</h2><p>${esc(errs[0])}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-ui="refresh">${I.refresh}Try again</button><button class="btn" data-ui="go-settings">${I.gear}Settings</button></div>`;
+  if (!yt.configured() && !s.links.length) return `${fileWarn}<h2>Welcome to Imatination's Feed</h2><p>One feed for trending Shorts plus the TikTok, Instagram and Reddit posts you find.</p>
+    <div class="card"><h3>${P.icon('youtube')}Turn on live trending Shorts</h3><p>Add a free YouTube Data API key. It takes about five minutes, and the steps are in Settings.</p><button class="btn pri" data-ui="go-settings">${I.gear}Set up YouTube</button></div>
+    <div class="card"><h3>${plat3}Bring in TikTok, Instagram & Reddit</h3><p>These platforms don't share trending feeds with apps, so paste links to posts you find. They play right in the feed.</p><button class="btn" data-ui="add">${I.plus}Add links</button></div>${whyHTML}`;
+  const f = s.prefs.filters.trending, off = Object.keys(f).filter(k => !f[k]);
+  return `<h2>Nothing to show yet</h2><p>${off.length === 4 ? 'All platforms are filtered out of Trending.' : (!yt.configured() ? 'Add a YouTube API key for live trending Shorts, or add more links.' : 'Everything here is either already watched, hidden, or filtered out.')}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${off.length ? `<button class="btn" data-ui="filter">${I.filter}Filters</button>` : ''}${s.prefs.dedup.hideWatched && !feed.allowSeen ? '<button class="btn" data-end="seen">Show watched posts</button>' : ''}<button class="btn" data-ui="add">${I.plus}Add links</button></div>`;
+}
+const SUGG = ['Dragon Ball', 'Gaming', 'Minecraft', 'Technology', 'Artificial Intelligence', 'Funny Videos', '#Gaming', '#DragonBall'];
+function emptyCustom(errs, feed) {
+  const s = S();
+  if (!s.topics.length) return `<h2>Pick your interests</h2><p>Add topics, keywords or hashtags. This tab only shows posts that match them.</p>
+    <div class="kchips">${SUGG.map(x => `<button class="chip" style="background:var(--panel2)" data-sugg="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div><button class="btn pri" data-ui="topics">${I.plus}Add your own</button></div>`;
+  if (errs.length) return `<h2>Couldn't load your topics</h2><p>${esc(errs[0])}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-ui="refresh">${I.refresh}Try again</button><button class="btn" data-ui="go-settings">${I.gear}Settings</button></div>`;
+  if (!activeTopics().length) return `<h2>All topics are paused</h2><p>Turn a topic back on to fill this feed.</p><div><button class="btn pri" data-ui="topics">Edit topics</button></div>`;
+  const yt = P.by.youtube;
+  return `<h2>No matches yet</h2><p>${yt.configured() ? 'Nothing new matched these topics. Try broader keywords, a longer search window in Settings, or add links.' : 'Topic search uses YouTube. Add a free API key in Settings, or add TikTok, Instagram and Reddit links and tag them with a topic.'}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${yt.configured() ? '' : `<button class="btn pri" data-ui="go-settings">${I.gear}Set up YouTube</button>`}<button class="btn" data-ui="add">${I.plus}Add links</button><button class="btn" data-ui="topics">Edit topics</button>${s.prefs.dedup.hideWatched && !feed.allowSeen ? '<button class="btn" data-end="seen">Show watched posts</button>' : ''}</div>`;
+}
+
+/* ---------- feeds ---------- */
+const feeds = ui.feeds = {
+  trending: new IF.Feed('trending', U.$('#f-trending'), { platformOn: p => S().prefs.filters.trending[p], gather: gatherTrending, score: R.trendingScore, empty: emptyTrending }),
+  custom: new IF.Feed('custom', U.$('#f-custom'), { platformOn: p => S().prefs.filters.custom[p], relevance: it => R.rel(it, activeTopics()), gather: gatherCustom, score: R.customScore, empty: emptyCustom })
+};
+let viewer = null;
+ui.currentFeed = () => viewer || feeds[ui.tab] || null;
+const dirtyAll = () => { for (const f of Object.values(feeds)) { f.dirty = true; } const c = feeds[ui.tab]; if (c) { c.reset(); } };
+
+/* ---------- tabs ---------- */
+ui.go = tab => {
+  if (viewer) closeViewer();
+  const prev = ui.tab; ui.tab = tab; S().prefs.tab = tab; IF.store.save();
+  if (prev && feeds[prev] && prev !== tab) feeds[prev].hide();
+  U.$('#trend-sub').textContent = P.by.youtube.configured() ? 'Shorts live + your links' : 'Your links · add YouTube in Settings';
+  U.$$('.view').forEach(v => v.classList.toggle('on', v.dataset.view === tab));
+  U.$$('.nav button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'); });
+  if (feeds[tab]) feeds[tab].show();
+  if (tab === 'custom') renderChips();
+  if (tab === 'saved') renderSaved();
+  if (tab === 'settings') renderSettings();
+};
+
+/* ---------- topic chips ---------- */
+function renderChips() {
+  const el = U.$('#topic-chips'), t = S().topics;
+  if (ui.customSel !== 'all' && !t.some(x => x.id === ui.customSel)) ui.customSel = 'all';
+  el.innerHTML = (t.length ? `<button class="chip${ui.customSel === 'all' ? ' on' : ''}" data-topic="all">All topics</button>` : '') +
+    t.map(x => `<button class="chip${ui.customSel === x.id ? ' on' : ''}${x.enabled ? '' : ' off'}" data-topic="${esc(x.id)}">${esc(x.label)}</button>`).join('') +
+    `<button class="chip ghost" data-ui="topics">${t.length ? 'Edit topics' : '+ Add topics'}</button>`;
+}
+U.$('#topic-chips').addEventListener('click', e => { const b = e.target.closest('[data-topic]'); if (!b) return; ui.customSel = b.dataset.topic; renderChips(); feeds.custom.reset(); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
+
+/* ---------- topic manager ---------- */
+const newTopic = (label, terms, all = false) => ({ id: U.uid(), label, terms, all, enabled: true });
+function addTopics(text) {
+  const s = S(), added = [];
+  for (const raw of String(text).split(',')) {
+    const label = raw.trim().replace(/\s+/g, ' ').slice(0, 60); if (!label) continue;
+    if (s.topics.some(t => t.label.toLowerCase() === label.toLowerCase())) continue;
+    const t = newTopic(label, [label]); s.topics.push(t); added.push(t);
+  }
+  IF.store.save(); return added;
+}
+ui.topicsSheet = () => {
+  let changed = false;
+  const body = () => {
+    const s = S(), sug = SUGG.filter(x => !s.topics.some(t => t.label.toLowerCase() === x.toLowerCase()));
+    return `<h3>Your topics</h3><p>Topics, keywords and #hashtags. The Custom tab only shows posts that match them.</p>
+    <form class="inl" id="tp-add"><input id="tp-in" placeholder="e.g. Minecraft, #DragonBall" aria-label="New topics, comma separated" autocomplete="off"><button class="btn pri">Add</button></form>
+    ${sug.length ? `<div class="kchips" style="margin-top:10px">${sug.map(x => `<button class="chip" style="background:var(--panel2)" data-sugg="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : ''}
+    <div id="tp-list" style="margin-top:8px">${s.topics.map(t => `<div class="trow" data-id="${esc(t.id)}"><label class="sw"><input type="checkbox" data-tp="toggle" ${t.enabled ? 'checked' : ''} aria-label="Show ${esc(t.label)}"><span></span></label><div class="t"><b>${esc(t.label)}</b><small>${t.all ? 'Must match all of: ' : 'Matches any of: '}${esc(t.terms.join(', '))}</small></div><button class="btn" style="min-height:36px;padding:0 12px" data-tp="edit">Edit</button><button class="x" data-tp="del" aria-label="Delete ${esc(t.label)}">${I.close}</button></div>`).join('') || '<p style="margin-top:10px">No topics yet.</p>'}</div>
+    ${s.topics.filter(t => !t.all).length >= 2 ? `<h4>Combine topics</h4><p>Pick two or more to make a narrower feed. Dragon Ball + Gaming finds Dragon Ball games.</p><div class="kchips sel" id="tp-combo">${s.topics.filter(t => !t.all).map(t => `<button class="chip" data-cid="${esc(t.id)}">${esc(t.label)}</button>`).join('')}</div><div style="margin-top:10px"><button class="btn" id="tp-mk" disabled>Create combination</button></div>` : ''}
+    <div style="margin-top:16px"><button class="btn pri" data-close style="width:100%">Done</button></div>`;
+  };
+  ui.sheet(`<div id="tp-root">${body()}</div>`, (sh) => {
+    const root = sh.querySelector('#tp-root'); const pick = new Set();
+    const rerender = () => { root.innerHTML = body(); pick.clear(); };
+    root.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'tp-add') { const n = addTopics(root.querySelector('#tp-in').value); if (n.length) { changed = true; rerender(); root.querySelector('#tp-in')?.focus(); } } else if (e.target.classList.contains('tedit')) { const id = e.target.dataset.id, t = S().topics.find(x => x.id === id); const label = e.target.querySelector('[name=label]').value.trim(); const terms = e.target.querySelector('[name=terms]').value.split(',').map(x => x.trim()).filter(Boolean); if (t && label) { t.label = label.slice(0, 60); t.terms = terms.length ? terms : [label]; t.all = e.target.querySelector('[name=all]').checked; IF.store.save(); changed = true; } rerender(); } });
+    root.addEventListener('click', e => {
+      const sg = e.target.closest('[data-sugg]'); if (sg) { addTopics(sg.dataset.sugg); changed = true; rerender(); return; }
+      const c = e.target.closest('[data-cid]'); if (c) { const id = c.dataset.cid; pick.has(id) ? pick.delete(id) : pick.add(id); c.classList.toggle('on', pick.has(id)); root.querySelector('#tp-mk').disabled = pick.size < 2; return; }
+      if (e.target.closest('#tp-mk')) { const ts = S().topics.filter(t => pick.has(t.id)); const label = ts.map(t => t.label).join(' + '); if (!S().topics.some(t => t.label === label)) { S().topics.push(newTopic(label, ts.map(t => t.label), true)); IF.store.save(); changed = true; } rerender(); return; }
+      const b = e.target.closest('[data-tp]'); if (!b) return; const row = b.closest('[data-id]'); const id = row?.dataset.id; const s = S(), t = s.topics.find(x => x.id === id); if (!t) return;
+      if (b.dataset.tp === 'del') { const i = s.topics.indexOf(t); s.topics.splice(i, 1); IF.store.save(); changed = true; rerender(); ui.toast(`Deleted "${t.label}"`, false, { label: 'Undo', fn: () => { S().topics.splice(i, 0, t); IF.store.save(); renderChips(); feeds.custom.dirty = true; if (ui.tab === 'custom') feeds.custom.reset(); } }); }
+      else if (b.dataset.tp === 'edit') { row.outerHTML = `<form class="tedit" data-id="${esc(t.id)}"><input name="label" value="${esc(t.label)}" aria-label="Topic name"><input name="terms" value="${esc(t.terms.join(', '))}" aria-label="Keywords and hashtags, comma separated" placeholder="Keywords and #hashtags, comma separated"><label class="row" style="border:0;padding:4px 0"><span class="t">Must match all keywords<small>Off: any keyword matches</small></span><span class="sw"><input type="checkbox" name="all" ${t.all ? 'checked' : ''}><span></span></span></label><div class="inl"><button class="btn pri">Save</button><button class="btn" type="button" data-tp-cancel>Cancel</button></div></form>`; }
+    });
+    root.addEventListener('change', e => { const b = e.target.closest('[data-tp="toggle"]'); if (!b) return; const t = S().topics.find(x => x.id === b.closest('[data-id]').dataset.id); if (t) { t.enabled = b.checked; IF.store.save(); changed = true; } });
+    root.addEventListener('click', e => { if (e.target.closest('[data-tp-cancel]')) rerender(); });
+  }, () => { renderChips(); if (changed) { feeds.custom.dirty = true; if (ui.tab === 'custom') feeds.custom.reset(); } });
+};
+
+/* ---------- add links ---------- */
+async function buildLinkItem(url, note, feedsSel) {
+  let p = P.parse(url);
+  if (!p) return { status: 'bad', url };
+  const pm = P.by[p.platform];
+  let meta = null;
+  /* share links (vm.tiktok.com, /t/…): TikTok's oEmbed can sometimes resolve them to a video ID */
+  if (p.short && pm.enrich) {
+    meta = await pm.enrich(p);
+    if (meta?.pid && p.platform === 'tiktok') { const a = (meta.author || '').replace(/^@/, ''); p = { ...p, pid: meta.pid, short: false, kind: 'video', author: meta.author || '', url: `https://www.tiktok.com/@${a}/video/${meta.pid}` }; }
+  }
+  const isLink = !p.pid;
+  const it = IF.makeItem({ ...p, pid: p.pid || ('u' + U.hashStr(p.url)), kind: isLink ? 'link' : p.kind, origin: 'link', addedAt: Date.now(), note, feeds: feedsSel });
+  if (!isLink && pm.enrich) {
+    const m = meta || await pm.enrich(it);
+    if (m) { if (m.unavailable) it.extra.unavailable = true; for (const k of ['title', 'author', 'thumb', 'publishedAt', 'dur', 'stats', 'tags', 'category']) if (m[k]) it[k] = m[k]; if (m.extra) it.extra = { ...it.extra, ...m.extra }; }
+  }
+  return { status: isLink ? 'short' : 'ok', it };
+}
+ui.addSheet = (prefill = '') => {
+  const s = S();
+  const dest = new Set(['trending']);
+  if (ui.tab === 'custom' && ui.customSel !== 'all') dest.add(ui.customSel);
+  const chip = (id, label) => `<button class="chip${dest.has(id) ? ' on' : ''}" data-dest="${esc(id)}" aria-pressed="${dest.has(id)}">${esc(label)}</button>`;
+  ui.sheet(`<h3>Add posts by link</h3><p>Paste one or more TikTok, Instagram, Reddit or YouTube links. In each app, tap Share, then Copy link.</p>
+    <form id="al"><textarea id="al-text" rows="4" placeholder="https://www.tiktok.com/@creator/video/…" aria-label="Links">${esc(prefill)}</textarea>
+    <label class="lbl" for="al-note">What's it about? <small>Optional. Instagram and Reddit don't share captions with apps, so a few words help topics and duplicate detection.</small></label>
+    <input id="al-note" placeholder="e.g. Dragon Ball Sparking Zero combo" autocomplete="off">
+    <div class="lbl" style="font-weight:650;margin:14px 0 6px">Show in</div>
+    <div class="kchips sel" id="al-dest">${chip('trending', 'Trending')}${s.topics.map(t => chip(t.id, t.label)).join('')}</div>
+    <div style="margin-top:16px"><button class="btn pri" id="al-go" style="width:100%">${I.plus}Add</button></div></form><div class="res" id="al-res" aria-live="polite"></div>`,
+  (sh) => {
+    sh.querySelector('#al-dest').addEventListener('click', e => { const b = e.target.closest('[data-dest]'); if (!b) return; const id = b.dataset.dest; dest.has(id) ? dest.delete(id) : dest.add(id); b.classList.toggle('on', dest.has(id)); b.setAttribute('aria-pressed', dest.has(id)); });
+    sh.querySelector('#al').addEventListener('submit', async e => {
+      e.preventDefault();
+      const text = sh.querySelector('#al-text').value, note = sh.querySelector('#al-note').value.trim().slice(0, 200), res = sh.querySelector('#al-res'), go = sh.querySelector('#al-go');
+      const urls = U.extractUrls(text);
+      if (!urls.length) { res.innerHTML = `<div class="warn">${I.alert}<span>No links found. Paste a full link that starts with https://</span></div>`; return; }
+      go.disabled = true; go.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span> Adding…';
+      const sel = { trending: dest.has('trending'), topics: [...dest].filter(x => x !== 'trending') };
+      const lines = [], fresh = [];
+      for (const u of urls.slice(0, 30)) {
+        const r = await buildLinkItem(u, note, sel);
+        if (r.status === 'bad') { lines.push(`<div class="warn">${I.alert}<span>${esc(u.slice(0, 60))}: not a supported link</span></div>`); continue; }
+        const it = r.it, S2 = S();
+        if (S2.links.some(l => l.key === it.key)) { lines.push(`<div>${P.icon(it.platform)}<span>Already added: ${esc(it.title || it.url.slice(0, 50))}</span></div>`); continue; }
+        S2.links.unshift(it); if (S2.links.length > 500) S2.links.length = 500;
+        fresh.push(it);
+        lines.push(`<div>${P.icon(it.platform)}<span>${r.status === 'short' ? 'Added as a link card. Share links can\'t be opened inside the app, so paste the full address to play it here.' : 'Added: ' + esc(it.title || it.author || it.url.slice(0, 50))}${it.extra.unavailable ? ' <span class="warn">(looks unavailable)</span>' : ''}</span></div>`);
+      }
+      IF.store.save();
+      res.innerHTML = lines.join('');
+      go.disabled = false; go.innerHTML = `${I.plus}Add more`;
+      if (fresh.length) {
+        sh.querySelector('#al-text').value = '';
+        for (const f of Object.values(feeds)) f.reopen();
+        const f = feeds[ui.tab];
+        if (f && !f.cfg.static) {
+          const ok = fresh.filter(it => ui.tab === 'trending' ? it.feeds.trending : true).map(it => ({ ...it, topicIds: it.feeds.topics }));
+          ok.forEach(it => f.taken.add(it.key));
+          f.el.querySelector('.empty')?.remove();
+          const n = f.ingest(ok, { afterActive: !!f.active });
+          if (n && !f.active) f.syncActive();
+          if (n) ui.toast(n === 1 ? 'Added. It\'s next in your feed.' : `Added ${n} posts. They're next in your feed.`);
+          else ui.toast(ui.tab === 'custom' ? 'Added. It will show under the topics you picked.' : 'Added to your links.');
+        }
+      }
+    });
+    if (!prefill) setTimeout(() => sh.querySelector('#al-text').focus(), 50);
+  });
+};
+
+/* ---------- post menu ---------- */
+ui.moreSheet = (feed, it) => {
+  const pm = P.by[it.platform], words = [...new Set(D.norm(it.title || it.note))].filter(w => w.length > 2 && !/^\d+$/.test(w)).slice(0, 4);
+  ui.sheet(`<h3>${esc((it.title || it.note || pm.name + ' post').slice(0, 70))}</h3>
+    <button class="mi" data-m="ni">${I.thumbDown}<span>Not interested<small>Hide this and show fewer like it</small></span></button>
+    <button class="mi" data-m="hide">${I.eyeOff}<span>Hide this post</span></button>
+    ${it.author ? `<button class="mi" data-m="creator">${I.user}<span>Hide posts from ${esc(it.author)}</span></button>` : ''}
+    ${it.category ? `<button class="mi" data-m="cat">${I.minus}<span>Show less ${esc(it.category)}</span></button>` : ''}
+    ${words.length ? `<div style="padding:12px 4px 4px" class="dimtxt">Show less about…</div><div class="kchips" style="padding:0 4px 8px">${words.map(w => `<button class="chip" style="background:var(--panel2)" data-less="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : ''}
+    <form class="inl" id="blk" style="padding:8px 0"><input id="blk-in" placeholder="Block a keyword everywhere" aria-label="Keyword to block" autocomplete="off"><button class="btn">${I.block}Block</button></form>
+    <button class="mi" data-m="copy">${I.copy}<span>Copy link</span></button>
+    <a class="mi" href="${esc(it.url)}" target="_blank" rel="noopener">${I.open}<span>Open on ${esc(pm.name)}</span></a>`,
+  (sh, close) => {
+    const s = S();
+    const sweep = () => { for (const f of [...Object.values(feeds), viewer].filter(Boolean)) { if (f.cfg.static) continue; const ai = f.indexOf(f.active); f.items.filter((x, i) => i > ai && R.blocked(x)).forEach(x => f.removeItem(x.key)); } };
+    sh.addEventListener('click', e => {
+      const lw = e.target.closest('[data-less]');
+      if (lw) { s.hidden.less.push({ type: 'keyword', value: lw.dataset.less }); IF.store.save(); close(); ui.toast(`You'll see less about "${lw.dataset.less}"`); return; }
+      const b = e.target.closest('[data-m]'); if (!b) return;
+      const m = b.dataset.m;
+      if (m === 'ni') { R.learn(it, -3); s.hidden.posts.push(it.key); IF.store.save(); close(); feed.removeItem(it.key, { next: true }); ui.toast('Got it. You\'ll see fewer posts like this.'); }
+      else if (m === 'hide') { s.hidden.posts.push(it.key); IF.store.save(); close(); feed.removeItem(it.key, { next: true }); ui.toast('Post hidden', false, { label: 'Undo', fn: () => { const h = S().hidden.posts; h.splice(h.indexOf(it.key), 1); IF.store.save(); } }); }
+      else if (m === 'creator') { s.hidden.creators.push({ platform: it.platform, a: D.normAuthor(it.author), name: it.author }); IF.store.save(); close(); feed.removeItem(it.key, { next: true }); sweep(); ui.toast(`Hidden: ${it.author}`); }
+      else if (m === 'cat') { s.hidden.less.push({ type: 'category', value: it.category }); IF.store.save(); close(); ui.toast(`You'll see less ${it.category}`); }
+      else if (m === 'copy') { navigator.clipboard?.writeText(it.url).then(() => ui.toast('Link copied'), () => ui.toast('Couldn\'t copy. Long-press Open to copy the link.', true)); close(); }
+      if (s.hidden.posts.length > 3000) s.hidden.posts.splice(0, s.hidden.posts.length - 3000);
+    });
+    sh.querySelector('#blk').addEventListener('submit', e => { e.preventDefault(); const v = sh.querySelector('#blk-in').value.trim().slice(0, 60); if (!v) return; if (!s.hidden.keywords.includes(v)) s.hidden.keywords.push(v); IF.store.save(); close(); sweep(); if (R.blocked(it)) feed.removeItem(it.key, { next: true }); ui.toast(`Blocked "${v}"`); });
+  });
+};
+ui.alsoSheet = it => {
+  const all = [{ platform: it.platform, url: it.url, author: it.author, title: it.title, current: true }, ...(it.alsoOn || [])];
+  ui.sheet(`<h3>Found on ${all.length} ${all.length === 1 ? 'source' : 'sources'}</h3><p>These look like the same post. You're watching the copy that plays most reliably.</p>
+    ${all.map(a => `<a class="mi" href="${esc(a.url)}" target="_blank" rel="noopener">${P.icon(a.platform)}<span>${esc(P.name(a.platform))}${a.current ? ' · playing' : ''}<small>${esc(a.author || '')} ${a.title ? '· ' + esc(a.title.slice(0, 50)) : ''}</small></span></a>`).join('')}
+    <div style="margin-top:12px"><button class="btn" data-close style="width:100%">Close</button></div>`);
+};
+
+/* ---------- platform filters ---------- */
+ui.filterSheet = () => {
+  const tab = ui.tab === 'custom' ? 'custom' : 'trending'; let changed = false;
+  ui.sheet(`<h3>Platforms in ${tab === 'custom' ? 'Custom' : 'Trending'}</h3><p>Turned-off platforms are hidden from this tab only.</p>
+    <div>${P.list.map(m => `<label class="row"><span class="ico">${m.icon}</span><span class="t">${m.name}<small>${m.status() === 'live' ? 'Live trending + topic search' : m.status() === 'setup' ? 'Needs an API key in Settings' : m.status() === 'hashtags' ? 'Links + hashtag search' : 'Links you add'}</small></span><span class="sw"><input type="checkbox" data-pf="${m.id}" ${S().prefs.filters[tab][m.id] ? 'checked' : ''}><span></span></span></label>`).join('')}</div>
+    <div style="margin-top:14px"><button class="btn pri" data-close style="width:100%">Done</button></div>`,
+  sh => sh.addEventListener('change', e => { const c = e.target.closest('[data-pf]'); if (!c) return; S().prefs.filters[tab][c.dataset.pf] = c.checked; IF.store.save(); changed = true; }),
+  () => { if (changed) { feeds[tab].dirty = true; if (ui.tab === tab) feeds[tab].reset(); } });
+};
+
+/* ---------- saved ---------- */
+function sortedSaved() { const s = S(), a = s.saved.slice(); if (s.prefs.savedSort === 'old') a.reverse(); else if (s.prefs.savedSort === 'platform') a.sort((x, y) => x.platform.localeCompare(y.platform) || y.savedAt - x.savedAt); return a; }
+function renderSaved() {
+  const el = U.$('#p-saved'), s = S(), list = sortedSaved();
+  el.innerHTML = `<div class="phead"><h1>Saved</h1>${list.length ? `<select data-pref="savedSort" aria-label="Sort saved posts"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="platform">By platform</option></select>` : ''}</div>
+  ${list.length ? `<div class="slist">${list.map(x => {
+    const pm = P.by[x.platform];
+    return `<article class="scard" data-key="${esc(x.key)}"><button class="sthumb" data-s="play" aria-label="Play">${x.thumb ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.thumb)}">` : pm.icon}</button>
+      <div class="sbody"><div class="splat">${pm.icon}${esc(pm.name)}${x.unavailable ? ' · <span class="warn">No longer available</span>' : ''}</div>
+      <div class="stitle">${esc(x.title || x.note || 'Untitled post')}</div>${x.author ? `<div class="sby">${esc(x.author)}</div>` : ''}<div class="sdate">Saved ${esc(U.date(x.savedAt))}</div>
+      <div class="sacts">${x.kind === 'link' ? '' : `<button class="btn" data-s="play">${I.play}Play</button>`}<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${I.open}Open</a><button class="btn" data-s="rm" aria-label="Remove from Saved">${I.close}</button></div></div></article>`;
+  }).join('')}</div>` : `<div class="empty" style="padding:40px 0;min-height:0"><h2>Nothing saved yet</h2><p>Tap the bookmark on any post, or double-tap a video, to keep it here. Saved posts keep their title, creator, platform and link even if the original goes away.</p></div>`}`;
+  const sel = el.querySelector('select'); if (sel) sel.value = s.prefs.savedSort;
+  el.querySelectorAll('.sthumb img').forEach(img => img.onerror = () => { const b = img.parentNode, x = S().saved.find(y => y.key === b.closest('[data-key]').dataset.key); b.innerHTML = P.icon(x?.platform); });
+}
+U.$('#p-saved').addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'); if (!b) return; const key = b.closest('[data-key]').dataset.key, s = S();
+  if (b.dataset.s === 'rm') { const i = s.saved.findIndex(x => x.key === key); const x = s.saved[i]; s.saved.splice(i, 1); IF.store.save(); renderSaved(); syncSave(key, false); ui.toast('Removed from Saved', false, { label: 'Undo', fn: () => { S().saved.splice(i, 0, x); IF.store.save(); renderSaved(); } }); }
+  else if (b.dataset.s === 'play') openViewer(key);
+});
+function openViewer(key) {
+  const list = sortedSaved().filter(x => x.kind !== 'link');
+  const w = document.createElement('div'); w.className = 'viewer';
+  w.innerHTML = `<div class="feed"></div><header class="topbar"><div class="r1"><button class="tb" data-v="close" aria-label="Close">${I.close}</button><div class="tt">Saved</div><button class="tb snd" data-ui="sound" aria-label="Sound"></button></div></header>`;
+  document.body.appendChild(w); soundBtns();
+  viewer = new IF.Feed('viewer', w.querySelector('.feed'), { static: true, platformOn: () => true, score: () => 0, empty: () => '' });
+  viewer.dup = new D.Index(); viewer.dirty = false; viewer.visible = true; viewer.wrap = w;
+  for (const x of list) { const it = IF.makeItem({ ...x, origin: 'saved' }); it.alsoOn = x.alsoOn || []; it.key = x.key; if (x.unavailable) it.extra.unavailable = true; viewer.append(it); viewer.keys.add(it.key); }
+  const el = viewer.slideEl.get(key); if (el) el.scrollIntoView({ block: 'start' });
+  viewer.activate(key);
+  w.querySelector('[data-v="close"]').onclick = closeViewer;
+}
+function closeViewer() { if (!viewer) return; viewer.hide(); viewer.io.disconnect(); viewer.wrap.remove(); viewer = null; if (ui.tab === 'saved') renderSaved(); }
+
+/* ---------- settings ---------- */
+const REGIONS = ['US', 'CA', 'GB', 'AU', 'NZ', 'IE', 'IN', 'PH', 'SG', 'ZA', 'NG', 'DE', 'FR', 'ES', 'IT', 'NL', 'SE', 'NO', 'DK', 'FI', 'PL', 'BR', 'MX', 'AR', 'JP', 'KR', 'ID'];
+const tog = (path, label, desc) => `<label class="row"><span class="t">${label}${desc ? `<small>${desc}</small>` : ''}</span><span class="sw"><input type="checkbox" data-pref="${path}" ${U.getPath(S().prefs, path) ? 'checked' : ''}><span></span></span></label>`;
+const sel = (path, label, opts, desc) => `<label class="row"><span class="t">${label}${desc ? `<small>${desc}</small>` : ''}</span><select data-pref="${path}" data-num="${typeof opts[0][0] === 'number'}">${opts.map(([v, l]) => `<option value="${v}" ${String(U.getPath(S().prefs, path)) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+const kchips = (arr, kind) => arr.length ? `<div class="kchips">${arr.map((x, i) => `<span class="kchip">${esc(x)}<button data-rm="${kind}" data-i="${i}" aria-label="Remove ${esc(x)}">${I.close}</button></span>`).join('')}</div>` : '<span class="dimtxt">None</span>';
+function renderSettings() {
+  const el = U.$('#p-settings'), s = S(), p = s.prefs, yt = P.by.youtube, ig = P.by.instagram;
+  const used = yt.quota(), left = Math.max(0, Math.floor((yt.DAILY - used) / 101));
+  const keep = el.scrollTop;
+  el.innerHTML = `<h1>Settings</h1>
+  ${fileMode ? `<div class="card" style="margin-bottom:8px"><h3>${I.alert}Opened as a file</h3><p>YouTube won't play embeds from a file. Put the app on GitHub Pages or another website and open that address.</p></div>` : ''}
+  ${IF.store.ok ? '' : `<div class="card" style="margin-bottom:8px"><h3>${I.alert}Can't save settings</h3><p>This browser is blocking storage (private mode can do this), so changes won't be kept after you close the app.</p></div>`}
+
+  <div class="sec">Connected platforms</div>
+  <div class="group">
+    <div class="row col"><div class="row" style="border:0;padding:0"><span class="ico">${yt.icon}</span><span class="t">YouTube Shorts<small>Live trending + topic search, through the official API</small></span><span class="pill ${yt.configured() ? 'ok' : 'warn'}">${yt.configured() ? 'Connected' : 'Not set up'}</span></div>
+      <form class="inl" id="yt-form"><input id="yt-key" type="password" placeholder="Paste your YouTube Data API key" value="${esc(p.ytKey)}" autocomplete="off" spellcheck="false" aria-label="YouTube API key"><button class="btn pri">Save</button></form>
+      <div class="inl"><button class="btn" id="yt-test" ${yt.configured() ? '' : 'disabled'}>Test connection</button><span class="dimtxt" style="align-self:center">Today: ${used.toLocaleString()} of 10,000 units · about ${left} topic searches left</span></div>
+      <details><summary>How to get a free key (about 5 minutes)</summary><ol>
+        <li>Go to console.cloud.google.com and create a project.</li>
+        <li>Under APIs &amp; Services → Library, enable <b>YouTube Data API v3</b>.</li>
+        <li>Under Credentials, choose Create credentials → API key.</li>
+        <li>Edit the key. Under Application restrictions pick <b>Websites</b> and add <code>${esc(/^https?:$/.test(location.protocol) ? location.origin + '/*' : 'https://imatination.github.io/*')}</code>. Under API restrictions pick YouTube Data API v3.</li>
+        <li>Paste the key above. It's stored only in this browser, never in the app's code.</li></ol>
+        <p>The free quota is 10,000 units a day: loading trending costs 1 unit per page, and each topic search costs 101. Topic results are cached so they aren't searched again every time.</p></details>
+    </div>
+    ${sel('region', 'Region for trending', REGIONS.map(r => [r, r]))}
+    ${tog('shortsOnly', 'Shorts only', 'Skip long YouTube videos')}
+    ${p.shortsOnly ? sel('maxDur', 'Longest video', [[60, '1 minute'], [90, '1.5 minutes'], [180, '3 minutes']]) : ''}
+    <div class="row"><span class="ico">${P.icon('tiktok')}</span><span class="t">TikTok<small>Add videos by link. TikTok has no trending or search API for apps like this. Its official player plays them here, with auto-play and pause.</small></span><span class="pill">Links</span></div>
+    <div class="row col"><div class="row" style="border:0;padding:0"><span class="ico">${ig.icon}</span><span class="t">Instagram<small>Add posts and reels by link. Instagram's embed doesn't allow auto-play, so tap play.</small></span><span class="pill ${ig.connected() ? 'ok' : ''}">${ig.connected() ? 'Hashtags on' : 'Links'}</span></div>
+      <details ${ig.connected() ? 'open' : ''}><summary>Advanced: Instagram hashtag search</summary>
+        <p>This works only if you have an Instagram Business or Creator account, a Meta developer app approved for <b>Instagram Public Content Access</b>, and an access token. Meta caps it at 30 different hashtags per 7 days. When it's connected, your topics' hashtags pull top Instagram posts into Custom.</p>
+        <form id="ig-form" style="display:flex;flex-direction:column;gap:8px"><input id="ig-user" placeholder="Instagram user ID (numbers)" value="${esc(p.igUser)}" inputmode="numeric" autocomplete="off" aria-label="Instagram user ID"><input id="ig-token" type="password" placeholder="Access token" value="${esc(p.igToken)}" autocomplete="off" aria-label="Instagram access token">
+        <div class="inl"><button class="btn pri">Save</button><button class="btn" type="button" id="ig-test" ${ig.connected() ? '' : 'disabled'}>Test</button>${ig.connected() ? '<button class="btn bad" type="button" id="ig-off">Disconnect</button>' : ''}</div></form>
+        <p class="dimtxt" style="margin-top:8px">Hashtags used this week: ${ig.tagsUsed()} of 30</p></details></div>
+    <div class="row"><span class="ico">${P.icon('reddit')}</span><span class="t">Reddit<small>Add posts by link. Reddit stopped approving new API apps and turned off RSS in 2026. Use the full post link: share links that contain /s/ only open in Reddit.</small></span><span class="pill">Links</span></div>
+  </div>
+
+  <div class="sec">Platform visibility</div>
+  <div class="group"><div class="row"><span class="t"></span><span class="dimtxt" style="width:48px;text-align:center">Trend.</span><span class="dimtxt" style="width:48px;text-align:center">Custom</span></div>
+    ${P.list.map(m => `<div class="row"><span class="ico">${m.icon}</span><span class="t">${m.name}</span><span class="sw"><input type="checkbox" data-pref="filters.trending.${m.id}" aria-label="${m.name} in Trending" ${p.filters.trending[m.id] ? 'checked' : ''}><span></span></span><span class="sw"><input type="checkbox" data-pref="filters.custom.${m.id}" aria-label="${m.name} in Custom" ${p.filters.custom[m.id] ? 'checked' : ''}><span></span></span></div>`).join('')}</div>
+
+  <div class="sec">Custom feed</div>
+  <div class="group">
+    <div class="row"><span class="t">Topics<small>${s.topics.length ? esc(s.topics.map(t => t.label).join(', ')) : 'None yet'}</small></span><button class="btn" data-ui="topics">Manage</button></div>
+    ${sel('searchDays', 'Search videos from the last', [[7, '7 days'], [30, '30 days'], [90, '90 days'], [0, 'Any time']])}
+    ${sel('topicTTL', 'Look for new topic results every', [[3, '3 hours'], [6, '6 hours'], [12, '12 hours'], [24, '24 hours']], 'Longer saves YouTube quota')}
+  </div>
+
+  <div class="sec">Duplicate detection</div>
+  <div class="group">
+    ${tog('dedup.hide', 'Hide duplicates', 'Show one copy of a video that was posted on several platforms or by several accounts')}
+    ${tog('dedup.diffCreators', 'Allow copies from different creators', 'Only merge copies that come from the same creator')}
+    ${tog('dedup.showSources', 'Show where else it was posted')}
+    ${sel('dedup.level', 'Sensitivity', [['low', 'Relaxed'], ['medium', 'Balanced'], ['high', 'Aggressive']], 'Aggressive catches more reposts but can merge look-alikes')}
+    <div class="row col"><span class="dimtxt">${IF.stats.dups} duplicate${IF.stats.dups === 1 ? '' : 's'} hidden this session.</span>
+      <details><summary>How it works</summary><p>The app compares platform IDs, captions and titles, creator names, video length and a fingerprint of each cover image (a perceptual hash, which survives resizing, compression and letterbox bars). It remembers what you've watched, so a repost on another platform is skipped later too.</p><p>It can't read video frames or audio. Those are inside each platform's own player, and downloading other people's videos to analyze them isn't permitted. A repost with a different caption and a different cover image can still get through.</p></details></div>
+  </div>
+
+  <div class="sec">Content preferences</div>
+  <div class="group">
+    ${tog('dedup.hideWatched', 'Hide posts I\'ve already watched')}
+    <div class="row col"><span class="t">Blocked keywords<small>Posts that mention these are never shown</small></span>${kchips(s.hidden.keywords, 'kw')}<form class="inl" id="kw-form"><input id="kw-in" placeholder="Add a keyword" autocomplete="off" aria-label="Keyword to block"><button class="btn">Block</button></form></div>
+    <div class="row col"><span class="t">Showing less of</span>${kchips(s.hidden.less.map(l => (l.type === 'category' ? 'Category: ' : '') + l.value), 'less')}</div>
+    <div class="row col"><span class="t">Hidden accounts</span>${kchips(s.hidden.creators.map(c => c.name + ' · ' + P.name(c.platform)), 'cre')}</div>
+    <div class="row"><span class="t">Hidden posts<small>${s.hidden.posts.length} hidden</small></span><button class="btn" id="unhide" ${s.hidden.posts.length ? '' : 'disabled'}>Unhide all</button></div>
+    <div class="row"><span class="t">What the feed has learned<small>From what you watch, skip and save</small></span><button class="btn" id="reset-aff">Reset</button></div>
+    <div class="row"><span class="t">Watch history<small>${IF.seen.count()} posts remembered for duplicate checks</small></span><button class="btn" id="clear-seen" ${IF.seen.count() ? '' : 'disabled'}>Clear</button></div>
+  </div>
+
+  <div class="sec">Saved posts</div>
+  <div class="group">
+    ${sel('savedSort', 'Sort saved posts', [['new', 'Newest first'], ['old', 'Oldest first'], ['platform', 'By platform']])}
+    <div class="row"><span class="t">Saved posts keep their title, creator, platform, link and save date. The app doesn't download other people's videos, so a post that gets deleted can't play, but its details stay.</span></div>
+    <div class="row"><span class="t">${s.saved.length} saved</span><button class="btn bad" id="clear-saved" ${s.saved.length ? '' : 'disabled'}>Remove all</button></div>
+  </div>
+
+  <div class="sec">Video playback</div>
+  <div class="group">
+    ${tog('play.autoplay', 'Auto-play', 'Start videos when they fill the screen (YouTube and TikTok)')}
+    ${tog('play.muted', 'Start muted', 'Browsers often block sound until you tap the speaker')}
+    ${tog('play.loop', 'Loop videos', 'Off: move to the next post when a video ends')}
+    ${tog('play.tapPause', 'Tap to pause, double-tap to save')}
+    ${sel('play.preload', 'Preload upcoming videos', [[0, 'None'], [1, 'Next 1'], [2, 'Next 2']], 'More preloading means less waiting but more data')}
+  </div>
+
+  <div class="sec">App</div>
+  <div class="group">
+    <div class="row"><span class="t">Back up settings<small>Copies your topics, saved posts, links and preferences. API keys aren't included.</small></span><button class="btn" id="bk">Copy</button></div>
+    <div class="row col"><span class="t">Restore from a backup</span><form class="inl" id="rs-form"><input id="rs-in" placeholder="Paste a backup" autocomplete="off" aria-label="Backup text"><button class="btn">Restore</button></form></div>
+    <div class="row"><span class="t">Reset everything<small>Clears all settings, topics, saved posts and keys on this device</small></span><button class="btn bad" id="reset-all">Reset</button></div>
+    <div class="row"><span class="t dimtxt">Imatination's Feed · version 1.0 · uses official embeds and APIs only</span></div>
+  </div>`;
+  el.scrollTop = keep;
+}
+const settingsEl = U.$('#p-settings');
+function applyPref(path) {
+  const p = S().prefs;
+  if (path.startsWith('filters.trending')) feeds.trending.dirty = true;
+  else if (path.startsWith('filters.custom')) feeds.custom.dirty = true;
+  else if (/^(region|shortsOnly|maxDur|dedup\.|searchDays|topicTTL)/.test(path)) { feeds.trending.dirty = feeds.custom.dirty = true; }
+  if (path === 'play.muted') ui.setMuted(p.play.muted);
+  if (path === 'shortsOnly' || path === 'savedSort') renderSettings();
+}
+const onPrefChange = e => {
+  const c = e.target.closest('[data-pref]'); if (!c) return;
+  const path = c.dataset.pref; let v = c.type === 'checkbox' ? c.checked : c.value;
+  if (c.dataset.num === 'true') v = +v;
+  U.setPath(S().prefs, path, v); IF.store.save(); applyPref(path);
+  if (path === 'savedSort' && ui.tab === 'saved') renderSaved();
+};
+settingsEl.addEventListener('change', onPrefChange);
+U.$('#p-saved').addEventListener('change', onPrefChange);
+settingsEl.addEventListener('submit', async e => {
+  e.preventDefault(); const s = S(), id = e.target.id;
+  if (id === 'yt-form') { s.prefs.ytKey = settingsEl.querySelector('#yt-key').value.trim(); IF.store.save(); feeds.trending.dirty = feeds.custom.dirty = true; for (const k in s.cache) if (k.startsWith('yt:')) delete s.cache[k]; renderSettings(); ui.toast(s.prefs.ytKey ? 'Key saved. Tap Test connection to check it.' : 'Key removed'); }
+  else if (id === 'ig-form') { s.prefs.igUser = settingsEl.querySelector('#ig-user').value.trim(); s.prefs.igToken = settingsEl.querySelector('#ig-token').value.trim(); IF.store.save(); feeds.custom.dirty = true; renderSettings(); ui.toast('Instagram details saved'); }
+  else if (id === 'kw-form') { const v = settingsEl.querySelector('#kw-in').value.trim().slice(0, 60); if (v && !s.hidden.keywords.includes(v)) { s.hidden.keywords.push(v); IF.store.save(); feeds.trending.dirty = feeds.custom.dirty = true; } renderSettings(); }
+  else if (id === 'rs-form') { try { IF.store.restore(settingsEl.querySelector('#rs-in').value); ui.toast('Backup restored'); feeds.trending.dirty = feeds.custom.dirty = true; ui.muted = S().prefs.play.muted; soundBtns(); renderSettings(); } catch (err) { ui.toast(err.message || 'That backup couldn\'t be read.', true); } }
+});
+settingsEl.addEventListener('click', async e => {
+  const s = S(), t = e.target;
+  const rm = t.closest('[data-rm]');
+  if (rm) { const i = +rm.dataset.i, k = rm.dataset.rm; (k === 'kw' ? s.hidden.keywords : k === 'less' ? s.hidden.less : s.hidden.creators).splice(i, 1); IF.store.save(); feeds.trending.dirty = feeds.custom.dirty = true; renderSettings(); return; }
+  const id = t.closest('button')?.id; if (!id) return;
+  if (id === 'yt-test' || id === 'ig-test') { const b = t.closest('button'); b.disabled = true; b.textContent = 'Testing…'; try { ui.toast(await P.by[id === 'yt-test' ? 'youtube' : 'instagram'].test()); } catch (err) { ui.toast(err.message, true); } renderSettings(); }
+  else if (id === 'ig-off') { s.prefs.igToken = ''; s.prefs.igUser = ''; IF.store.save(); feeds.custom.dirty = true; renderSettings(); }
+  else if (id === 'unhide') { s.hidden.posts = []; IF.store.save(); feeds.trending.dirty = feeds.custom.dirty = true; renderSettings(); ui.toast('All hidden posts can show again'); }
+  else if (id === 'reset-aff') { s.aff = { tok: {}, cre: {}, cat: {} }; IF.store.save(); ui.toast('Learned interests reset'); }
+  else if (id === 'clear-seen') { IF.seen.clear(); feeds.trending.dirty = feeds.custom.dirty = true; renderSettings(); ui.toast('Watch history cleared'); }
+  else if (id === 'clear-saved') { if (confirm(`Remove all ${s.saved.length} saved posts?`)) { s.saved = []; IF.store.save(); renderSettings(); U.$$('[data-act="save"].on').forEach(b => { b.classList.remove('on'); b.querySelector('.lb').textContent = 'Save'; }); } }
+  else if (id === 'bk') { try { await navigator.clipboard.writeText(IF.store.backup()); ui.toast('Backup copied. Paste it somewhere safe.'); } catch { ui.toast('Couldn\'t copy. Your browser blocked clipboard access.', true); } }
+  else if (id === 'reset-all') { if (confirm('Reset everything on this device? This clears topics, saved posts, links and keys.')) { IF.store.reset(); location.reload(); } }
+});
+
+/* ---------- global wiring ---------- */
+U.$$('[data-ic]').forEach(s => s.outerHTML = I[s.dataset.ic]);
+U.$$('[data-ui="filter"]').forEach(b => b.innerHTML = I.filter);
+U.$$('[data-ui="refresh"]').forEach(b => b.innerHTML = I.refresh);
+U.$$('[data-ui="add"]').forEach(b => b.innerHTML = I.plus);
+soundBtns();
+U.$('.nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) ui.go(b.dataset.tab); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ui]'); if (!b) {
+    const sg = e.target.closest('.empty [data-sugg]'); if (sg) { addTopics(sg.dataset.sugg); renderChips(); feeds.custom.reset(); }
+    return;
+  }
+  const a = b.dataset.ui;
+  if (a === 'sound') ui.setMuted(!ui.muted);
+  else if (a === 'add') ui.addSheet();
+  else if (a === 'filter') ui.filterSheet();
+  else if (a === 'topics') ui.topicsSheet();
+  else if (a === 'go-settings') ui.go('settings');
+  else if (a === 'refresh') {
+    const f = feeds[ui.tab]; if (!f) return;
+    const s = S();
+    if (ui.tab === 'trending') { for (const k in s.cache) if (k.startsWith('yt:trend')) delete s.cache[k]; }
+    f.allowSeen = false; f.reset(); ui.toast('Refreshed');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (ui.sheetOpen() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  const f = ui.currentFeed(); if (!f) return;
+  if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'j') { e.preventDefault(); f.next(1); }
+  else if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'k') { e.preventDefault(); f.next(-1); }
+  else if (e.key === ' ' && f.active) { e.preventDefault(); f.togglePlay(f.active); }
+  else if (e.key === 'm') ui.setMuted(!ui.muted);
+  else if (e.key === 'Escape' && viewer) closeViewer();
+});
+document.addEventListener('visibilitychange', () => { const f = ui.currentFeed(); const p = f?.activePlayer(); if (!p) return; if (document.hidden) p.pause(); else if (S().prefs.play.autoplay) p.play(); });
+addEventListener('online', () => { const f = feeds[ui.tab]; if (f && !f.items.length) f.reset(); });
+
+ui.go(['trending', 'custom', 'saved', 'settings'].includes(S().prefs.tab) ? S().prefs.tab : 'trending');
+})();
+</script>
+</body>
+</html>
